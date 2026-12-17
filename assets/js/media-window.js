@@ -3,7 +3,8 @@
  *
  * Three things: the box under "Select Files" adds a link to the library and
  * puts it in the window as an upload is; a window for pictures has no box;
- * and a link's details show its player, where a file's would be.
+ * and a link's details show its player, where a file's would be, until the
+ * window is closed.
  *
  * What it is told is `sugarcommerceMediaLinks` (Screens\MediaWindow).
  *
@@ -250,6 +251,20 @@
 	media.controller.Library.prototype.initialize = function ( ...args ) {
 		initialize.apply( this, args );
 		takes.set( this, this.get( 'library' )?.props?.get( 'type' ) );
+	};
+
+	const { close } = media.view.Modal.prototype;
+
+	// WordPress hides a window it closes, and pauses only a player of its
+	// own. One put back afresh has stopped, and waits to be seen to load.
+	media.view.Modal.prototype.close = function ( ...args ) {
+		const closed = close.apply( this, args );
+
+		this.el
+			.querySelectorAll( '.media-link-player iframe' )
+			.forEach( ( frame ) => frame.replaceWith( frame.cloneNode() ) );
+
+		return closed;
 	};
 
 	const { ready } = media.view.UploaderInline.prototype;
