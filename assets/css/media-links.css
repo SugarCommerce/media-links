@@ -70,6 +70,17 @@
 	box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.15);
 }
 
+/* A long title stops short of the logo, however small the tile. Its space
+   is a margin: the start of a third line would show in a padding. */
+.wp-core-ui .attachment-preview:has(.media-link-logo) .filename div {
+	display: -webkit-box;
+	overflow: hidden;
+	margin-block: 5px;
+	padding-block: 0;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+}
+
 /* Too small a tile for one: what is chosen, at the window's foot. */
 .selection-view .media-link-logo {
 	display: none;
