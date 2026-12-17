@@ -42,8 +42,9 @@ use SugarCommerce\MediaLinks\MediaLinks;
 MediaLinks::register();
 ```
 
-Every media window that takes video or audio now has the box. Then play
-whatever was chosen, file or link:
+Every media window that takes video or audio now has the box; one that takes
+pictures too needs the class `takes-media-links` (`MediaUpload`'s `modalClass`).
+Then play whatever was chosen, file or link:
 
 ```php
 use SugarCommerce\MediaLinks\Links;
@@ -114,8 +115,8 @@ window's JavaScript, one has `attachment.mediaLink`:
   move it, so it is copied here as it is added, or refused if it isn't there.
 * **No downloads from the sites.** A video on YouTube stays on YouTube; only
   its picture is copied.
-* **No Cover or Media & Text backgrounds.** Those blocks play files. They
-  refuse a link and say so.
+* **No Cover or Media & Text backgrounds.** Those blocks play files, and refuse
+  a link.
 
 ## Layout
 

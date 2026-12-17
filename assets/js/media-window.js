@@ -1,9 +1,10 @@
 /**
  * Links in WordPress's media window, and on the screens it uploads from.
  *
- * Three things: the box under "Select Files" adds a link to the library and
- * puts it in the window as an upload is; a window for pictures has no box;
- * and a link's details show its player, where a file's would be, until the
+ * Four things: the box under "Select Files" adds a link to the library and
+ * puts it in the window as an upload is; a window for pictures has no box,
+ * unless what opened it takes links as well and says so (TAKES_LINKS); a link
+ * has a mark on it in the list, beside the copy of its picture; and a link's details show its player, where a file's would be, until the
  * window is closed.
  *
  * What it is told is `sugarcommerceMediaLinks` (Screens\MediaWindow).
@@ -14,6 +15,12 @@
 	'use strict';
 
 	const { media } = wp;
+
+	/**
+	 * The class a window has that takes pictures and links both, such as a
+	 * gallery's: WordPress's `MediaUpload` gives it one as `modalClass`.
+	 */
+	const TAKES_LINKS = 'takes-media-links';
 
 	/**
 	 * A part of the box.
@@ -41,7 +48,7 @@
 	 * @return {?string} `video` or `audio`; empty for either; null for a
 	 *                   window that takes something a link can't be, as a
 	 *                   block that puts pictures and videos behind its text
-	 *                   does.
+	 *                   does, and doesn't say that it takes links.
 	 */
 	const kindOf = ( frame ) => {
 		const { Manage } = media.view.MediaFrame;
@@ -54,11 +61,19 @@
 			return '';
 		}
 
-		if ( types.some( ( one ) => ! /^(video|audio)(\/|$)/.test( one ) ) ) {
+		const played = types.filter( ( one ) =>
+			/^(video|audio)(\/|$)/.test( one )
+		);
+
+		if (
+			! played.length ||
+			( played.length < types.length &&
+				! frame.el.classList.contains( TAKES_LINKS ) )
+		) {
 			return null;
 		}
 
-		const kinds = new Set( types.map( ( one ) => one.split( '/' )[ 0 ] ) );
+		const kinds = new Set( played.map( ( one ) => one.split( '/' )[ 0 ] ) );
 
 		return 1 === kinds.size ? [ ...kinds ][ 0 ] : '';
 	};
@@ -265,6 +280,19 @@
 			.forEach( ( frame ) => frame.replaceWith( frame.cloneNode() ) );
 
 		return closed;
+	};
+
+	const { render } = media.view.Attachment.prototype;
+
+	media.view.Attachment.prototype.render = function ( ...args ) {
+		const drawn = render.apply( this, args );
+
+		this.el.classList.toggle(
+			'is-media-link',
+			!! this.model.get( 'mediaLink' )
+		);
+
+		return drawn;
 	};
 
 	const { ready } = media.view.UploaderInline.prototype;
