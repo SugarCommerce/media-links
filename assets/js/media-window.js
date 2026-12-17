@@ -25,7 +25,16 @@
 		box.querySelector( `[data-media-link-${ name }]` );
 
 	/**
-	 * What a window takes, as a kind of link.
+	 * What each of a window's states was made to take, before anybody
+	 * narrowed its list to look for something.
+	 *
+	 * @type {WeakMap<Object, string|string[]|undefined>}
+	 */
+	const takes = new WeakMap();
+
+	/**
+	 * What a window takes, as a kind of link. The Media Library takes
+	 * everything.
 	 *
 	 * @param {?Object} frame The window.
 	 * @return {?string} `video` or `audio`; empty for either; null for a
@@ -34,8 +43,11 @@
 	 *                   does.
 	 */
 	const kindOf = ( frame ) => {
-		const type = frame?.state()?.get( 'library' )?.props?.get( 'type' );
-		const types = [].concat( type || [] );
+		const { Manage } = media.view.MediaFrame;
+		const types =
+			Manage && frame instanceof Manage
+				? []
+				: [].concat( takes.get( frame?.state() ) || [] );
 
 		if ( ! types.length ) {
 			return '';
@@ -232,6 +244,13 @@
 	if ( ! media?.view?.UploaderInline ) {
 		return;
 	}
+
+	const { initialize } = media.controller.Library.prototype;
+
+	media.controller.Library.prototype.initialize = function ( ...args ) {
+		initialize.apply( this, args );
+		takes.set( this, this.get( 'library' )?.props?.get( 'type' ) );
+	};
 
 	const { ready } = media.view.UploaderInline.prototype;
 

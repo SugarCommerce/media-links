@@ -18,8 +18,9 @@ use WP_Post;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * What the media window knows of an attachment that is a link: its player,
- * and the site it is on.
+ * Links in the library's lists: what the media window knows of one -- its
+ * player, and the site it is on -- and "Links" among the kinds of media the
+ * library can be narrowed to. Audio and Video find them too, by their type.
  *
  * Any script with a media window has it as `attachment.mediaLink`:
  * `{ site, platform, url, player }`.
@@ -36,6 +37,33 @@ final class Library {
 	 */
 	public static function hooks(): void {
 		add_filter( 'wp_prepare_attachment_for_js', [ self::class, 'prepare' ], 10, 2 );
+		add_filter( 'post_mime_types', [ self::class, 'add_filter_choice' ] );
+	}
+
+	/**
+	 * Add "Links" to the kinds of media.
+	 *
+	 * Last, as WordPress's list marks every kind that has some of what is
+	 * asked for, Audio and Video here too, and a browser shows the last.
+	 *
+	 * @param mixed $kinds The kinds, by their types.
+	 *
+	 * @return mixed
+	 * @since 1.0.0
+	 */
+	public static function add_filter_choice( $kinds ) {
+		if ( ! is_array( $kinds ) ) {
+			return $kinds;
+		}
+
+		return $kinds + [
+			implode( ',', Links::types() ) => [
+				__( 'Links', 'sugarcommerce' ),
+				__( 'Manage links', 'sugarcommerce' ),
+				/* translators: %s: Number of links. */
+				_n_noop( 'Link <span class="count">(%s)</span>', 'Links <span class="count">(%s)</span>', 'sugarcommerce' ),
+			],
+		];
 	}
 
 	/**

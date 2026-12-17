@@ -231,6 +231,31 @@ final class ScreensTest extends TestCase {
 		$this->assertSame( [ $audio ], $of( 'audio' ) );
 	}
 
+	public function test_the_library_can_be_narrowed_to_links(): void {
+		$kinds = get_post_mime_types();
+		$links = (string) array_key_last( $kinds );
+
+		$this->assertSame( 'Links', $kinds[ $links ][0] );
+		$this->assertSame( 'video/youtube,video/vimeo,audio/soundcloud,audio/spotify,audio/bandcamp', $links );
+
+		self::factory()->attachment->create_upload_object( DIR_TESTDATA . '/images/canola.jpg' );
+
+		$video = Links::add( self::YOUTUBE );
+		$audio = Links::add( self::SPOTIFY );
+		$found = get_posts(
+			[
+				'post_type'      => 'attachment',
+				'post_status'    => 'inherit',
+				'post_mime_type' => $links,
+				'fields'         => 'ids',
+				'orderby'        => 'ID',
+				'order'          => 'ASC',
+			]
+		);
+
+		$this->assertSame( [ $video, $audio ], $found );
+	}
+
 	public function test_bandcamp_plays_in_a_post(): void {
 		$this->assertStringContainsString( '<iframe', $GLOBALS['wp_embed']->autoembed( self::BANDCAMP ) );
 	}

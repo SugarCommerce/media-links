@@ -113,6 +113,29 @@ final class Links {
 	}
 
 	/**
+	 * The types a link's attachment may have: `video/youtube` and the rest.
+	 *
+	 * Every site's, whatever platforms() is filtered to, as a link there
+	 * already stays.
+	 *
+	 * @param string $kind `video` or `audio`; empty for both.
+	 *
+	 * @return string[]
+	 * @since 1.0.0
+	 */
+	public static function types( string $kind = '' ): array {
+		$types = [];
+
+		foreach ( '' === $kind ? self::SITES : [ $kind => self::SITES[ $kind ] ?? [] ] as $of => $platforms ) {
+			foreach ( $platforms as $platform ) {
+				$types[] = $of . '/' . $platform->value;
+			}
+		}
+
+		return $types;
+	}
+
+	/**
 	 * The player a link makes, or why it makes none.
 	 *
 	 * Asks nobody: the address alone says.
