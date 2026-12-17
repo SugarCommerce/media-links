@@ -440,6 +440,33 @@ final class ScreensTest extends TestCase {
 		unset( $GLOBALS['post'] );
 	}
 
+	/**
+	 * A plugin that only shows links: a window's script knows them, whether
+	 * or not another copy has told it already.
+	 */
+	public function test_links_can_be_read_with_no_way_to_add_one(): void {
+		$link = get_post( Links::add( self::BANDCAMP, [ 'title' => 'Demo' ] ) );
+		$told = static fn(): array => (array) wp_prepare_attachment_for_js( $link );
+		$with = $told();
+
+		$this->assertTrue( MediaLinks::running() );
+
+		MediaLinks::read_only();
+		$this->assertSame( $with, $told() );
+
+		remove_all_filters( 'wp_prepare_attachment_for_js' );
+		unset( $GLOBALS['wp_actions']['sugarcommerce_media_links_loaded'] );
+
+		$this->assertArrayNotHasKey( 'mediaLink', $told() );
+		$this->assertFalse( MediaLinks::running() );
+
+		MediaLinks::read_only();
+
+		$this->assertSame( 'Bandcamp', $told()['mediaLink']['site'] );
+		$this->assertStringContainsString( '<iframe', $told()['mediaLink']['player'] );
+		$this->assertFalse( MediaLinks::running() );
+	}
+
 	public function test_the_newest_copy_is_the_one_that_runs(): void {
 		$this->assertSame( 1, did_action( 'sugarcommerce_media_links_loaded' ) );
 

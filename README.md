@@ -24,7 +24,7 @@ window can use one, with nothing more to build.
 * Choose it in a Video or Audio block, which becomes WordPress's own Embed block, or in the classic editor
 * Add, find and read links from code, one or many at a time
 * Say why a link was refused, and what to paste instead, with a Help tab on both screens
-* Bundle it in several plugins: the newest copy on a site runs, and the rest stand back
+* Bundle it in several plugins: the newest copy on a site runs
 
 ## Installation
 
@@ -55,6 +55,9 @@ echo null === $link
 	? wp_video_shortcode( [ 'src' => wp_get_attachment_url( $attachment_id ) ] )
 	: $link->player(); // The iframe, escaped and sandboxed.
 ```
+
+To show links and leave adding them to another plugin, call
+`MediaLinks::read_only()` instead; `MediaLinks::running()` says if one adds them.
 
 ## From code
 

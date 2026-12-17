@@ -34,7 +34,9 @@ defined( 'ABSPATH' ) || exit;
  *
  *     MediaLinks::register(); // As the plugin loads.
  *
- * Links itself needs none of this: any copy reads and adds links.
+ * A plugin that only shows links, and leaves adding them to one that does
+ * this, calls read_only() in its place. Links itself needs neither: any copy
+ * reads and adds links.
  *
  * @since 1.0.0
  */
@@ -59,6 +61,29 @@ final class MediaLinks {
 	}
 
 	/**
+	 * Tell media windows about the links there are, and add no way to add
+	 * one. In place of register(), and no matter if another plugin calls
+	 * that.
+	 *
+	 * @return void
+	 * @since 1.0.0
+	 */
+	public static function read_only(): void {
+		add_filter( 'wp_prepare_attachment_for_js', [ Library::class, 'prepare' ], 10, 2 );
+	}
+
+	/**
+	 * Whether links can be added on this site: some plugin's copy is
+	 * running. Known from `init` on.
+	 *
+	 * @return bool
+	 * @since 1.0.0
+	 */
+	public static function running(): bool {
+		return did_action( 'sugarcommerce_media_links_loaded' ) > 0;
+	}
+
+	/**
 	 * This copy, among those on the site.
 	 *
 	 * @param mixed $copies What starts each, by version.
@@ -77,7 +102,7 @@ final class MediaLinks {
 	 * @since 1.0.0
 	 */
 	public static function choose(): void {
-		if ( did_action( 'sugarcommerce_media_links_loaded' ) > 0 ) {
+		if ( self::running() ) {
 			return;
 		}
 

@@ -67,7 +67,8 @@ final class Library {
 	}
 
 	/**
-	 * Add what is known of a link.
+	 * Add what is known of a link, once, however many copies of this package
+	 * are asked.
 	 *
 	 * @param mixed $response   The attachment, as the window has it.
 	 * @param mixed $attachment The attachment.
@@ -76,7 +77,7 @@ final class Library {
 	 * @since 1.0.0
 	 */
 	public static function prepare( $response, $attachment ) {
-		$link = $attachment instanceof WP_Post && is_array( $response ) ? Links::get( (int) $attachment->ID ) : null;
+		$link = $attachment instanceof WP_Post && is_array( $response ) && ! isset( $response['mediaLink'] ) ? Links::get( (int) $attachment->ID ) : null;
 
 		if ( null === $link ) {
 			return $response;
