@@ -16,7 +16,9 @@ use SugarCommerce\MediaLinks\Content\BlockEditor;
 use SugarCommerce\MediaLinks\Content\ClassicEditor;
 use SugarCommerce\MediaLinks\Content\Players;
 use SugarCommerce\MediaLinks\Rest\LinksController;
+use SugarCommerce\MediaLinks\Screens\AddLinks;
 use SugarCommerce\MediaLinks\Screens\EditScreen;
+use SugarCommerce\MediaLinks\Screens\Help;
 use SugarCommerce\MediaLinks\Screens\Library;
 use SugarCommerce\MediaLinks\Screens\MediaWindow;
 
@@ -116,6 +118,8 @@ final class MediaLinks {
 
 		LinksController::hooks();
 		MediaWindow::hooks();
+		AddLinks::hooks();
+		Help::hooks();
 		Library::hooks();
 		EditScreen::hooks();
 		BlockEditor::hooks();

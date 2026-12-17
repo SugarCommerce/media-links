@@ -15,12 +15,13 @@ window can use one, with nothing more to build.
 ## Features
 
 * Paste a link, or a site's whole embed code, in any media window, the Media Library or Add Media
+* Paste a whole list in Media → Add Media Links, and see what became of each
 * Name it and give it a picture as its site has them, kept on your own site
 * Play it in the window, in its details and on its edit screen
 * Narrow the library to links, or find them under Audio and Video with the files
 * Choose it in a Video or Audio block, which becomes WordPress's own Embed block, or in the classic editor
 * Add, find and read links from code, one or many at a time
-* Say why a link was refused, and what to paste instead
+* Say why a link was refused, and what to paste instead, with a Help tab on both screens
 * Bundle it in several plugins: the newest copy on a site runs, and the rest stand back
 
 ## Installation
@@ -81,6 +82,7 @@ window's JavaScript, one has `attachment.mediaLink`:
 | `sugarcommerce_media_links_details` | The title and pictures its site gave |
 | `sugarcommerce_media_links_copy_picture` | Whether its picture is copied to the library |
 | `sugarcommerce_media_links_script_data` | The media window's words |
+| `sugarcommerce_media_links_page_data` | The words of Media → Add Media Links |
 | `sugarcommerce_media_links_added` | Action: a link is in the library |
 | `sugarcommerce_media_links_loaded` | Action: a copy of the package is running |
 
@@ -96,8 +98,8 @@ window's JavaScript, one has `attachment.mediaLink`:
 
 * `src/MediaLinks.php`: switches the package on. `src/Links.php`: the links.
 * `src/Services/`: asking a site about a link, and copying its picture.
-* `src/Screens/`, `src/Content/`, `src/Rest/`: the media window and edit
-  screen, the editors, and the route the window asks.
+* `src/Screens/`, `src/Content/`, `src/Rest/`: the media window, the page for
+  a list and the edit screen, the editors, and the route they ask.
 * `src/Models/`, `src/Support/`: what a link is, reading what was pasted, and
   why it was refused.
 

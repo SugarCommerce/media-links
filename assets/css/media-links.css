@@ -1,6 +1,7 @@
 /**
- * The box a link is pasted in, and a link's player in the media window and on
- * its edit screen. WordPress's own controls: only where they sit is here.
+ * The box a link is pasted in, a link's player in the media window and on its
+ * edit screen, and the page that adds a list of them. WordPress's own
+ * controls: only where they sit is here.
  */
 
 .media-link-box {
@@ -87,4 +88,87 @@
 	display: block;
 	width: 100%;
 	border: 0;
+}
+
+/* Media → Add Media Links. */
+.media-links-add label {
+	vertical-align: baseline;
+}
+
+.media-links-add textarea {
+	display: block;
+	width: 100%;
+}
+
+.media-links-add__send {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 12px;
+}
+
+.media-links-add__list {
+	margin: 20px 0;
+	border: 1px solid #c3c4c7;
+	background: #fff;
+}
+
+.media-links-add__list[hidden] {
+	display: none;
+}
+
+.media-links-add__row {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin: 0;
+	padding: 10px 12px;
+}
+
+.media-links-add__row + .media-links-add__row {
+	border-top: 1px solid #f0f0f1;
+}
+
+.media-links-add__picture {
+	display: flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: 60px;
+	height: 40px;
+	background: #f0f0f1;
+	color: #787c82;
+}
+
+.media-links-add__picture img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.media-links-add__what {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: 2px;
+	min-width: 0;
+}
+
+.media-links-add__title {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.media-links-add__result {
+	color: #50575e;
+}
+
+.media-links-add__row.is-added .media-links-add__result {
+	color: #007017;
+}
+
+.media-links-add__row.is-refused .dashicons,
+.media-links-add__row.is-refused .media-links-add__result {
+	color: #b32d2e;
 }

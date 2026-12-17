@@ -14,7 +14,9 @@ use SugarCommerce\MediaLinks\Content\ClassicEditor;
 use SugarCommerce\MediaLinks\Links;
 use SugarCommerce\MediaLinks\MediaLinks;
 use SugarCommerce\MediaLinks\Rest\LinksController;
+use SugarCommerce\MediaLinks\Screens\AddLinks;
 use SugarCommerce\MediaLinks\Screens\EditScreen;
+use SugarCommerce\MediaLinks\Screens\Help;
 use SugarCommerce\MediaLinks\Screens\MediaWindow;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -109,6 +111,111 @@ final class ScreensTest extends TestCase {
 		$this->assertSame( 422, $refused->get_status() );
 		$this->assertSame( 'That link is to audio. For a video, use YouTube or Vimeo.', $refused->get_data()['message'] );
 		$this->assertSame( 400, $this->ask( [ 'url' => self::SPOTIFY, 'kind' => 'image' ] )->get_status() );
+	}
+
+	/**
+	 * Its place is after WordPress's own two, and it is for whoever may
+	 * upload.
+	 */
+	public function test_a_page_for_a_list_is_in_the_media_menu(): void {
+		global $submenu;
+
+		require_once ABSPATH . 'wp-admin/includes/plugin.php';
+
+		$own     = [
+			[ 'Library', 'upload_files', 'upload.php' ],
+			[ 'Add Media File', 'upload_files', 'media-new.php' ],
+			[ 'Folders', 'upload_files', 'edit-tags.php?taxonomy=folder' ],
+		];
+		$before  = $submenu;
+		$submenu = [ 'upload.php' => $own ]; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- The menu, as WordPress makes it.
+
+		$this->become( 'contributor' );
+		AddLinks::add_page();
+		$this->assertSame( $own, $submenu['upload.php'] );
+
+		$this->become( 'author' );
+		AddLinks::add_page();
+		$this->assertSame(
+			[ 'upload.php', 'media-new.php', AddLinks::SLUG, 'edit-tags.php?taxonomy=folder' ],
+			array_column( array_values( $submenu['upload.php'] ), 2 )
+		);
+
+		$submenu = $before; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Put back.
+
+		$page = self::printed( [ AddLinks::class, 'print_page' ] );
+
+		$this->assertStringContainsString( '<h1>Add Media Links</h1>', $page );
+		$this->assertStringContainsString( 'Links work from YouTube, Vimeo, SoundCloud, Spotify or Bandcamp.', $page );
+	}
+
+	/**
+	 * One from each site that will do, a line each, and every one a link
+	 * that is taken.
+	 */
+	public function test_the_empty_box_shows_links_that_would_do(): void {
+		$shown = static function (): array {
+			$page = new \WP_HTML_Tag_Processor( self::printed( [ AddLinks::class, 'print_page' ] ) );
+
+			$page->next_tag( 'textarea' );
+
+			return explode( "\n", (string) $page->get_attribute( 'placeholder' ) );
+		};
+
+		$examples = $shown();
+
+		$this->assertCount( count( Links::platforms() ), $examples );
+
+		foreach ( $examples as $number => $example ) {
+			$this->assertSame( Links::platforms()[ $number ], Links::check( $example )->platform );
+		}
+
+		add_filter( 'sugarcommerce_media_links_platforms', static fn( array $sites ): array => array_slice( $sites, 0, 1 ) );
+
+		$this->assertSame( [ $examples[0] ], $shown() );
+	}
+
+	public function test_the_screens_say_what_to_paste_in_their_help(): void {
+		$this->become( 'author' );
+		set_current_screen( 'media_page_' . AddLinks::SLUG );
+		do_action( 'load-media_page_' . AddLinks::SLUG );
+
+		$this->assertSame( [ 'overview', 'links', 'using' ], array_keys( get_current_screen()->get_help_tabs() ) );
+		$this->assertStringContainsString( 'Documentation on Embeds', get_current_screen()->get_help_sidebar() );
+
+		// After WordPress's own, whenever it is added.
+		set_current_screen( 'media' );
+		do_action( 'load-media-new.php' );
+		get_current_screen()->add_help_tab(
+			[
+				'id'    => 'overview',
+				'title' => 'Overview',
+			]
+		);
+
+		$tabs = get_current_screen()->get_help_tabs();
+
+		$this->assertSame( [ 'overview', 'media-links' ], array_keys( $tabs ) );
+		$this->assertStringContainsString( 'Links work from YouTube, Vimeo, SoundCloud, Spotify or Bandcamp.', $tabs['media-links']['content'] );
+		$this->assertStringContainsString( 'For Bandcamp, choose Share', $tabs['media-links']['content'] );
+		$this->assertStringContainsString( 'upload.php?page=add-media-links', $tabs['media-links']['content'] );
+
+		// A site that is switched off is not in it.
+		add_filter( 'sugarcommerce_media_links_platforms', static fn( array $sites ): array => array_slice( $sites, 0, 2 ) );
+		do_action( 'load-media-new.php' );
+		$this->assertStringNotContainsString( 'Bandcamp', get_current_screen()->get_help_tabs()['media-links']['content'] );
+
+		set_current_screen( 'front' );
+	}
+
+	public function test_the_page_has_its_script_and_no_other_does(): void {
+		AddLinks::enqueue( 'upload.php' );
+		$this->assertFalse( wp_script_is( AddLinks::HANDLE, 'enqueued' ) );
+
+		AddLinks::enqueue( 'media_page_' . AddLinks::SLUG );
+		$this->assertTrue( wp_script_is( AddLinks::HANDLE, 'enqueued' ) );
+		$this->assertTrue( wp_style_is( MediaWindow::HANDLE, 'enqueued' ) );
+		$this->assertStringContainsString( LinksController::REST_NAMESPACE . LinksController::ROUTE, (string) wp_scripts()->get_data( AddLinks::HANDLE, 'data' ) );
 	}
 
 	public function test_only_somebody_who_uploads_adds_one(): void {

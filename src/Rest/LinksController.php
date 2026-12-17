@@ -22,7 +22,7 @@ defined( 'ABSPATH' ) || exit;
 
 /**
  * `POST /sugarcommerce-media-links/v1/links`: what the media window asks when
- * somebody adds a link.
+ * somebody adds a link, and Add Media Links for each of a list.
  *
  * Reading, changing and deleting one is WordPress's own `/wp/v2/media`: it is
  * an attachment.
