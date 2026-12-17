@@ -22,6 +22,14 @@ abstract class TestCase extends WP_UnitTestCase {
 	protected const SOUNDCLOUD = 'https://soundcloud.com/some-artist/demo-track';
 	protected const SPOTIFY    = 'https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC';
 	protected const BANDCAMP   = 'https://bandcamp.com/EmbeddedPlayer/album=1234567890/size=large/';
+	protected const TIKTOK     = 'https://www.tiktok.com/@scout2015/video/6718335390845095173';
+	protected const LOOM       = 'https://www.loom.com/share/e5b8c04bca094dd8a5507925ab887002';
+	protected const DEEZER     = 'https://www.deezer.com/track/3135556';
+
+	/**
+	 * What is said of all the sites.
+	 */
+	protected const ANY_SITE = 'Links work from YouTube, Vimeo, TikTok, Loom, TED, SoundCloud, Spotify, Bandcamp, Mixcloud, Apple Music, Apple Podcasts or Deezer.';
 
 	/**
 	 * Every address asked for, in order.

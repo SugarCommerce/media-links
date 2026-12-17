@@ -21,9 +21,9 @@ defined( 'ABSPATH' ) || exit;
 /**
  * A link's title and picture, from its site's oEmbed answer.
  *
- * Only the sites WordPress knows are asked, at the address WordPress has for
- * them, and about an address the embeds package wrote. Nothing is asked of
- * anywhere somebody typed.
+ * A site is asked at the address WordPress has for it, or the one here for a
+ * site WordPress doesn't know, and about an address the embeds package wrote.
+ * Nothing is asked of anywhere somebody typed.
  *
  * @since 1.0.0
  */
@@ -38,23 +38,28 @@ final class Lookup {
 	private const int HEIGHT = 720;
 
 	/**
+	 * Where to ask the sites WordPress doesn't know.
+	 *
+	 * Not Bandcamp, which has nowhere, nor Deezer, which turns WordPress away.
+	 *
+	 * @since 1.0.0
+	 */
+	private const array ADDRESSES = [
+		'loom'           => 'https://www.loom.com/v1/oembed',
+		'apple-music'    => 'https://music.apple.com/api/oembed',
+		'apple-podcasts' => 'https://podcasts.apple.com/api/oembed',
+	];
+
+	/**
 	 * Ask.
 	 *
 	 * @param Embed $embed The player the link makes.
 	 *
-	 * @return Details Empty where the site has no answer, or WordPress
-	 *                 doesn't know it: Bandcamp.
+	 * @return Details Empty where the site has no answer, or can't be asked.
 	 * @since 1.0.0
 	 */
 	public static function details( Embed $embed ): Details {
-		$answer  = '' === $embed->url ? false : _wp_oembed_get_object()->get_data(
-			$embed->url,
-			[
-				'discover' => false,
-				'width'    => self::WIDTH,
-				'height'   => self::HEIGHT,
-			]
-		);
+		$answer  = '' === $embed->url ? false : self::ask( $embed );
 		$details = is_object( $answer )
 			? new Details( self::title( $answer ), self::pictures( $answer, $embed->platform ) )
 			: new Details();
@@ -70,6 +75,26 @@ final class Lookup {
 		$filtered = apply_filters( 'sugarcommerce_media_links_details', $details, $embed );
 
 		return $filtered instanceof Details ? $filtered : $details;
+	}
+
+	/**
+	 * The site's answer.
+	 *
+	 * @param Embed $embed The player.
+	 *
+	 * @return object|false
+	 * @since 1.0.0
+	 */
+	private static function ask( Embed $embed ): object|false {
+		$oembed  = _wp_oembed_get_object();
+		$args    = [
+			'discover' => false,
+			'width'    => self::WIDTH,
+			'height'   => self::HEIGHT,
+		];
+		$address = self::ADDRESSES[ $embed->platform->value ] ?? '';
+
+		return '' === $address ? $oembed->get_data( $embed->url, $args ) : $oembed->fetch( $address, $embed->url, $args );
 	}
 
 	/**

@@ -58,6 +58,13 @@ final class LinksTest extends TestCase {
 			'Vimeo'               => [ self::VIMEO, self::VIMEO, 'video/vimeo' ],
 			'SoundCloud'          => [ self::SOUNDCLOUD . '?utm_source=x', self::SOUNDCLOUD, 'audio/soundcloud' ],
 			'Spotify'             => [ self::SPOTIFY . '?si=abc', self::SPOTIFY, 'audio/spotify' ],
+			'TikTok'              => [ self::TIKTOK . '?is_from_webapp=1', self::TIKTOK, 'video/tiktok' ],
+			'Loom'                => [ self::LOOM . '?sid=abc', self::LOOM, 'video/loom' ],
+			'TED'                 => [ 'https://www.ted.com/talks/a_talk?language=en', 'https://www.ted.com/talks/a_talk', 'video/ted' ],
+			'Mixcloud'            => [ 'https://www.mixcloud.com/someone/a-show/', 'https://www.mixcloud.com/someone/a-show/', 'audio/mixcloud' ],
+			'Apple Music'         => [ 'https://music.apple.com/us/album/discovery/697194953?i=697195462', 'https://music.apple.com/us/album/697194953?i=697195462', 'audio/apple-music' ],
+			'Apple Podcasts'      => [ 'https://podcasts.apple.com/us/podcast/the-daily/id1200361736', 'https://podcasts.apple.com/us/podcast/id1200361736', 'audio/apple-podcasts' ],
+			'Deezer'              => [ 'https://www.deezer.com/en/track/3135556', self::DEEZER, 'audio/deezer' ],
 		];
 	}
 
@@ -85,7 +92,10 @@ final class LinksTest extends TestCase {
 		$this->assertWPError( $refused );
 		$this->assertSame( $says, $refused->get_error_message() );
 		$this->assertSame( [ 'status' => 422 ], $refused->get_error_data() );
-		$this->assertSame( [], get_posts( [ 'post_type' => 'attachment', 'post_status' => 'any' ] ) );
+		$this->assertSame( [], get_posts( [
+			'post_type' => 'attachment',
+			'post_status' => 'any',
+		] ) );
 		$this->assertSame( [], $this->asked );
 	}
 
@@ -95,20 +105,19 @@ final class LinksTest extends TestCase {
 	 * @return array<string, array{0: string, 1: string, 2: string}>
 	 */
 	public static function refused(): array {
-		$any = 'Links work from YouTube, Vimeo, SoundCloud, Spotify or Bandcamp.';
-
 		return [
-			'nothing'              => [ '  ', '', $any ],
-			'another site'         => [ 'https://example.com/video', '', $any ],
-			'a look-alike'         => [ 'https://notyoutube.com/watch?v=dQw4w9WgXcQ', '', $any ],
-			'a script'             => [ 'javascript:alert(1)', '', $any ],
-			'a site with no player' => [ 'https://www.instagram.com/p/abc/', '', $any ],
-			'another, for a video' => [ 'https://example.com/video', 'video', 'Links work from YouTube or Vimeo.' ],
-			'a channel'            => [ 'https://www.youtube.com/@someone', '', 'That YouTube link isn’t to a video. Open the video and copy its link.' ],
-			'a profile'            => [ 'https://soundcloud.com/some-artist', '', 'That SoundCloud link isn’t to a track or album. Open the track and copy its link.' ],
+			'nothing'              => [ '  ', '', self::ANY_SITE ],
+			'another site'         => [ 'https://example.com/video', '', self::ANY_SITE ],
+			'a look-alike'         => [ 'https://notyoutube.com/watch?v=dQw4w9WgXcQ', '', self::ANY_SITE ],
+			'a script'             => [ 'javascript:alert(1)', '', self::ANY_SITE ],
+			'a site with no player' => [ 'https://www.instagram.com/p/abc/', '', self::ANY_SITE ],
+			'another, for a video' => [ 'https://example.com/video', 'video', 'Links work from YouTube, Vimeo, TikTok, Loom or TED.' ],
+			'a channel'            => [ 'https://www.youtube.com/@someone', '', 'That YouTube link can’t be played. Open the video in your browser and copy the address from there.' ],
+			'what a phone shares'  => [ 'https://vm.tiktok.com/ZMabcdefg/', 'video', 'That TikTok link can’t be played. Open the video in your browser and copy the address from there.' ],
+			'a profile'            => [ 'https://soundcloud.com/some-artist', '', 'That SoundCloud link can’t be played. Open the track, show or playlist in your browser and copy the address from there.' ],
 			'a Bandcamp page'      => [ 'https://someone.bandcamp.com/album/first', '', 'Bandcamp’s page links can’t be played. On Bandcamp, choose Share, then Embed, and paste the code it gives you.' ],
-			'audio for a video'    => [ self::SPOTIFY, 'video', 'That link is to audio. For a video, use YouTube or Vimeo.' ],
-			'a video for audio'    => [ self::YOUTUBE, 'audio', 'That link is to a video. For audio, use SoundCloud, Spotify or Bandcamp.' ],
+			'audio for a video'    => [ self::SPOTIFY, 'video', 'That link is to audio. For a video, use YouTube, Vimeo, TikTok, Loom or TED.' ],
+			'a video for audio'    => [ self::YOUTUBE, 'audio', 'That link is to a video. For audio, use SoundCloud, Spotify, Bandcamp, Mixcloud, Apple Music, Apple Podcasts or Deezer.' ],
 		];
 	}
 
@@ -130,6 +139,28 @@ final class LinksTest extends TestCase {
 		$this->assertSame( 'https://i.ytimg.com/vi/dQw4w9WgXcQ/maxresdefault.jpg', $this->asked[1] );
 	}
 
+	/**
+	 * At its own address, as WordPress has none for it.
+	 */
+	public function test_a_site_wordpress_does_not_know_names_its_link(): void {
+		$this->answers['loom.com/v1/oembed'] = [ 'title' => 'How we ship' ];
+
+		$id = Links::add( self::LOOM );
+
+		$this->assertSame( 'How we ship', get_the_title( $id ) );
+		$this->assertCount( 1, $this->asked );
+		$this->assertStringStartsWith( 'https://www.loom.com/v1/oembed?', $this->asked[0] );
+		$this->assertStringContainsString( rawurlencode( self::LOOM ), $this->asked[0] );
+	}
+
+	/**
+	 * Deezer turns WordPress away, so it isn't asked.
+	 */
+	public function test_a_site_that_can_not_be_asked_is_not(): void {
+		$this->assertSame( 'Deezer audio', get_the_title( Links::add( self::DEEZER ) ) );
+		$this->assertSame( [], $this->asked );
+	}
+
 	public function test_an_older_video_has_the_picture_there_is(): void {
 		$this->youtube_knows();
 		$this->answers['maxresdefault.jpg'] = 404;
@@ -147,7 +178,10 @@ final class LinksTest extends TestCase {
 
 		$this->assertSame( 'Never Gonna Give You Up', get_the_title( $id ) );
 		$this->assertSame( 0, get_post_thumbnail_id( $id ) );
-		$this->assertCount( 1, get_posts( [ 'post_type' => 'attachment', 'post_status' => 'any' ] ) );
+		$this->assertCount( 1, get_posts( [
+			'post_type' => 'attachment',
+			'post_status' => 'any',
+		] ) );
 	}
 
 	public function test_a_site_that_does_not_answer_leaves_it_added(): void {
@@ -264,7 +298,7 @@ final class LinksTest extends TestCase {
 		$refused = Links::add( 'https://open.spotify.com/album/4uLU6hMCjMI75M1A2tKUQC' );
 
 		$this->assertWPError( $refused );
-		$this->assertSame( 'Links work from YouTube, Vimeo, SoundCloud or Bandcamp.', $refused->get_error_message() );
+		$this->assertSame( str_replace( 'Spotify, ', '', self::ANY_SITE ), $refused->get_error_message() );
 		$this->assertSame( 'Spotify', Links::get( $there )->site(), 'One there already plays.' );
 	}
 

@@ -1,6 +1,6 @@
 {
   "name": "sugarcommerce/media-links",
-  "description": "Keep links to YouTube, Vimeo, SoundCloud, Spotify and Bandcamp in the WordPress media library, with a title, caption and picture, beside the files.",
+  "description": "Keep links to videos and audio on other sites (YouTube, Vimeo, TikTok, SoundCloud, Spotify and more) in the WordPress media library, with a title, caption and picture, beside the files.",
   "type": "library",
   "license": "GPL-2.0-or-later",
   "homepage": "https://github.com/SugarCommerce/media-links",

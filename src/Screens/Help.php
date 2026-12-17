@@ -120,6 +120,7 @@ final class Help {
 	private static function what_to_paste(): array {
 		$said = [
 			Refusals::sites() . ' ' . __( 'Paste the address from your browser, or what the site’s Share button gives you.', 'sugarcommerce' ),
+			__( 'Phone apps share a short link that can’t be added, such as one to vm.tiktok.com. Open it in your browser, then copy the address from there.', 'sugarcommerce' ),
 		];
 
 		if ( in_array( Platform::Bandcamp, Links::platforms(), true ) ) {

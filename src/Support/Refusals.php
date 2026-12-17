@@ -19,8 +19,8 @@ defined( 'ABSPATH' ) || exit;
 
 /**
  * Said so that somebody knows what to paste instead: a channel where a video
- * was wanted, audio where only a video will do, a site there is no player
- * for.
+ * was wanted, the short link a phone shares, audio where only a video will
+ * do, a site there is no player for.
  *
  * @since 1.0.0
  */
@@ -57,9 +57,9 @@ final class Refusals {
 		return sprintf(
 			Links::VIDEO === Links::kind( $platform )
 				/* translators: %s: a site, such as YouTube. */
-				? __( 'That %s link isn’t to a video. Open the video and copy its link.', 'sugarcommerce' )
+				? __( 'That %s link can’t be played. Open the video in your browser and copy the address from there.', 'sugarcommerce' )
 				/* translators: %s: a site, such as SoundCloud. */
-				: __( 'That %s link isn’t to a track or album. Open the track and copy its link.', 'sugarcommerce' ),
+				: __( 'That %s link can’t be played. Open the track, show or playlist in your browser and copy the address from there.', 'sugarcommerce' ),
 			$platform->label()
 		);
 	}

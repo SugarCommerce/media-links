@@ -71,8 +71,8 @@ final class Links {
 	 * @since 1.0.0
 	 */
 	private const array SITES = [
-		self::VIDEO => [ Platform::YouTube, Platform::Vimeo ],
-		self::AUDIO => [ Platform::SoundCloud, Platform::Spotify, Platform::Bandcamp ],
+		self::VIDEO => [ Platform::YouTube, Platform::Vimeo, Platform::TikTok, Platform::Loom, Platform::TED ],
+		self::AUDIO => [ Platform::SoundCloud, Platform::Spotify, Platform::Bandcamp, Platform::Mixcloud, Platform::AppleMusic, Platform::ApplePodcasts, Platform::Deezer ],
 	];
 
 	/**

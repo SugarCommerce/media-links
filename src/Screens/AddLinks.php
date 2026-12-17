@@ -48,14 +48,15 @@ final class AddLinks {
 	private const int POSITION = 2;
 
 	/**
-	 * A link to each site, as its Share button gives it: what the empty box
-	 * shows.
+	 * A link to some of the sites, as each gives it out: what the empty box
+	 * shows. One of every site would be a wall of them.
 	 *
 	 * @since 1.0.0
 	 */
 	private const array EXAMPLES = [
 		'youtube'    => 'https://www.youtube.com/watch?v=aqz-KE-bpKQ',
 		'vimeo'      => 'https://vimeo.com/1084537',
+		'tiktok'     => 'https://www.tiktok.com/@scout2015/video/6718335390845095173',
 		'soundcloud' => 'https://soundcloud.com/forss/flickermood',
 		'spotify'    => 'https://open.spotify.com/album/2noRn2Aes5aoNVsU6iWThc',
 		'bandcamp'   => '<iframe src="https://bandcamp.com/EmbeddedPlayer/album=1349219244/"></iframe>',

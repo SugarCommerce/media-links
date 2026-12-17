@@ -1,7 +1,7 @@
 # Media Links
 
-Keep links to YouTube, Vimeo, SoundCloud, Spotify and Bandcamp in the
-WordPress media library, beside the files.
+Keep links to videos and audio on other sites in the WordPress media library,
+beside the files.
 
 ## What it does
 
@@ -14,6 +14,7 @@ window can use one, with nothing more to build.
 
 ## Features
 
+* Video from YouTube, Vimeo, TikTok, Loom and TED; audio from SoundCloud, Spotify, Bandcamp, Mixcloud, Apple Music, Apple Podcasts and Deezer
 * Paste a link, or a site's whole embed code, in any media window, the Media Library or Add Media
 * Paste a whole list in Media → Add Media Links, and see what became of each
 * Name it and give it a picture as its site has them, kept on your own site
@@ -66,8 +67,8 @@ Links::is( $id );                     // A link, rather than a file
 Links::check( $url );                 // The player it would make, adding nothing
 ```
 
-A link is an attachment whose type is `video/youtube`, `video/vimeo`,
-`audio/soundcloud`, `audio/spotify` or `audio/bandcamp`, so
+A link is an attachment whose type is its kind and its site, such as
+`video/youtube` or `audio/apple-music` (`Links::types()` has them all), so
 `wp_get_attachment_url()`, `get_the_title()`, `wp_get_attachment_caption()`,
 `get_post_thumbnail_id()` and `/wp/v2/media` all answer for it. In a media
 window's JavaScript, one has `attachment.mediaLink`:
@@ -88,6 +89,12 @@ window's JavaScript, one has `attachment.mediaLink`:
 
 ## What it does not do
 
+* **No posts.** X, Instagram and Facebook embed a post, not a player. Paste
+  its address into a page, where WordPress shows those it can.
+* **No short links**, such as `vm.tiktok.com`. They say where they go only
+  when asked; the refusal says to open it and copy the address.
+* **No titles from Bandcamp or Deezer.** Neither can be asked; theirs is
+  typed, as a file's is.
 * **No links to files.** An `.mp3` on somebody else's server goes when they
   move it. Upload the file.
 * **No downloads.** The video stays where it is; only its picture is copied.
@@ -108,7 +115,7 @@ window's JavaScript, one has `attachment.mediaLink`:
 * Adding one takes `upload_files`, as a file does
 * Nothing pasted reaches a page: [sugarcommerce/embeds](https://github.com/SugarCommerce/embeds)
   checks the link against a closed list of sites and writes the address again
-* Only the sites' own oEmbed addresses, which WordPress keeps, are asked anything
+* Only the sites' own oEmbed addresses are asked anything: WordPress's, and three written here
 * A picture is fetched with WordPress's safe request, up to 10 MB, and kept only if it is one
 
 ## Requirements

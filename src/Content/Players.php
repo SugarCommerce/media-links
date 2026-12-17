@@ -13,18 +13,26 @@ declare( strict_types=1 );
 namespace SugarCommerce\MediaLinks\Content;
 
 use SugarCommerce\Embeds\Embeds;
+use SugarCommerce\Embeds\Models\Platform;
 use SugarCommerce\MediaLinks\Links;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * WordPress turns an address in a post into a player for every site a link
- * may be to but Bandcamp. This adds that one, in both editors and on the
- * site, and plays a link on its own page where a site gives its media one.
+ * WordPress turns an address in a post into a player for most sites a link may
+ * be to. This adds the rest, in both editors and on the site, and plays a link
+ * on its own page where a site gives its media one.
  *
  * @since 1.0.0
  */
 final class Players {
+
+	/**
+	 * The sites WordPress has no player for.
+	 *
+	 * @since 1.0.0
+	 */
+	private const array SITES = [ Platform::Bandcamp, Platform::Loom, Platform::AppleMusic, Platform::ApplePodcasts, Platform::Deezer ];
 
 	/**
 	 * Hook in. On `init`, which is when the package starts.
@@ -33,7 +41,7 @@ final class Players {
 	 * @since 1.0.0
 	 */
 	public static function hooks(): void {
-		Embeds::register_handlers( 'sugarcommerce-media-links' );
+		Embeds::register_handlers( 'sugarcommerce-media-links', self::SITES );
 
 		add_filter( 'prepend_attachment', [ self::class, 'on_its_page' ] );
 	}

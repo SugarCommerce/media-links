@@ -10,6 +10,7 @@ declare( strict_types=1 );
 
 namespace SugarCommerce\MediaLinks\Tests\Core;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use SugarCommerce\MediaLinks\Content\ClassicEditor;
 use SugarCommerce\MediaLinks\Links;
 use SugarCommerce\MediaLinks\MediaLinks;
@@ -109,8 +110,11 @@ final class ScreensTest extends TestCase {
 		);
 
 		$this->assertSame( 422, $refused->get_status() );
-		$this->assertSame( 'That link is to audio. For a video, use YouTube or Vimeo.', $refused->get_data()['message'] );
-		$this->assertSame( 400, $this->ask( [ 'url' => self::SPOTIFY, 'kind' => 'image' ] )->get_status() );
+		$this->assertSame( 'That link is to audio. For a video, use YouTube, Vimeo, TikTok, Loom or TED.', $refused->get_data()['message'] );
+		$this->assertSame( 400, $this->ask( [
+			'url' => self::SPOTIFY,
+			'kind' => 'image',
+		] )->get_status() );
 	}
 
 	/**
@@ -146,12 +150,12 @@ final class ScreensTest extends TestCase {
 		$page = self::printed( [ AddLinks::class, 'print_page' ] );
 
 		$this->assertStringContainsString( '<h1>Add Media Links</h1>', $page );
-		$this->assertStringContainsString( 'Links work from YouTube, Vimeo, SoundCloud, Spotify or Bandcamp.', $page );
+		$this->assertStringContainsString( self::ANY_SITE, $page );
 	}
 
 	/**
-	 * One from each site that will do, a line each, and every one a link
-	 * that is taken.
+	 * A line each, and every one a link that is taken. Of a site that is
+	 * switched off, none.
 	 */
 	public function test_the_empty_box_shows_links_that_would_do(): void {
 		$shown = static function (): array {
@@ -164,10 +168,10 @@ final class ScreensTest extends TestCase {
 
 		$examples = $shown();
 
-		$this->assertCount( count( Links::platforms() ), $examples );
+		$this->assertCount( 6, $examples );
 
-		foreach ( $examples as $number => $example ) {
-			$this->assertSame( Links::platforms()[ $number ], Links::check( $example )->platform );
+		foreach ( $examples as $example ) {
+			$this->assertNotWPError( Links::check( $example ) );
 		}
 
 		add_filter( 'sugarcommerce_media_links_platforms', static fn( array $sites ): array => array_slice( $sites, 0, 1 ) );
@@ -196,7 +200,7 @@ final class ScreensTest extends TestCase {
 		$tabs = get_current_screen()->get_help_tabs();
 
 		$this->assertSame( [ 'overview', 'media-links' ], array_keys( $tabs ) );
-		$this->assertStringContainsString( 'Links work from YouTube, Vimeo, SoundCloud, Spotify or Bandcamp.', $tabs['media-links']['content'] );
+		$this->assertStringContainsString( self::ANY_SITE, $tabs['media-links']['content'] );
 		$this->assertStringContainsString( 'For Bandcamp, choose Share', $tabs['media-links']['content'] );
 		$this->assertStringContainsString( 'upload.php?page=add-media-links', $tabs['media-links']['content'] );
 
@@ -236,7 +240,7 @@ final class ScreensTest extends TestCase {
 		$box = self::printed( static fn() => wp_print_media_templates() );
 
 		$this->assertMatchesRegularExpression( '~id="tmpl-uploader-inline".*class="browser.*data-media-link-address.*data-media-link-add.*</script>~sU', $box );
-		$this->assertStringContainsString( 'Links work from YouTube, Vimeo, SoundCloud, Spotify or Bandcamp.', $box );
+		$this->assertStringContainsString( self::ANY_SITE, $box );
 		$this->assertSame( 1, substr_count( $box, 'data-media-link>' ) );
 	}
 
@@ -253,7 +257,7 @@ final class ScreensTest extends TestCase {
 		$this->assertTrue( wp_script_is( MediaWindow::HANDLE, 'enqueued' ) );
 		$this->assertTrue( wp_style_is( MediaWindow::HANDLE, 'enqueued' ) );
 		$this->assertContains( 'media-views', wp_scripts()->registered[ MediaWindow::HANDLE ]->deps );
-		$this->assertStringContainsString( 'Links work from YouTube or Vimeo.', (string) wp_scripts()->get_data( MediaWindow::HANDLE, 'data' ) );
+		$this->assertStringContainsString( 'Links work from YouTube, Vimeo, TikTok, Loom or TED.', (string) wp_scripts()->get_data( MediaWindow::HANDLE, 'data' ) );
 	}
 
 	public function test_a_file_is_left_as_it_is(): void {
@@ -343,7 +347,7 @@ final class ScreensTest extends TestCase {
 		$links = (string) array_key_last( $kinds );
 
 		$this->assertSame( 'Links', $kinds[ $links ][0] );
-		$this->assertSame( 'video/youtube,video/vimeo,audio/soundcloud,audio/spotify,audio/bandcamp', $links );
+		$this->assertSame( implode( ',', Links::types() ), $links );
 
 		self::factory()->attachment->create_upload_object( DIR_TESTDATA . '/images/canola.jpg' );
 
@@ -363,8 +367,30 @@ final class ScreensTest extends TestCase {
 		$this->assertSame( [ $video, $audio ], $found );
 	}
 
-	public function test_bandcamp_plays_in_a_post(): void {
-		$this->assertStringContainsString( '<iframe', $GLOBALS['wp_embed']->autoembed( self::BANDCAMP ) );
+	/**
+	 * Those WordPress has no player for, with nobody asked for one.
+	 *
+	 * @param string $address A link.
+	 */
+	#[DataProvider( 'unknown_to_wordpress' )]
+	public function test_a_site_wordpress_does_not_know_plays_in_a_post( string $address ): void {
+		$this->assertStringContainsString( '<iframe', $GLOBALS['wp_embed']->autoembed( $address ) );
+		$this->assertSame( [], $this->asked );
+	}
+
+	/**
+	 * A link to each.
+	 *
+	 * @return array<string, array{0: string}>
+	 */
+	public static function unknown_to_wordpress(): array {
+		return [
+			'Bandcamp'       => [ self::BANDCAMP ],
+			'Loom'           => [ self::LOOM ],
+			'Apple Music'    => [ 'https://music.apple.com/us/album/discovery/697194953' ],
+			'Apple Podcasts' => [ 'https://podcasts.apple.com/us/podcast/the-daily/id1200361736' ],
+			'Deezer'         => [ self::DEEZER ],
+		];
 	}
 
 	public function test_a_link_plays_on_its_own_page(): void {
