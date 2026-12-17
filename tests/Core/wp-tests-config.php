@@ -12,6 +12,10 @@ $media_links_tests_core = getenv( 'WP_CORE_DIR' ) ?: dirname( __DIR__, 7 ) . '/'
 
 define( 'ABSPATH', rtrim( $media_links_tests_core, '/' ) . '/' );
 
+// The content folder this package sits in, which is where its scripts are
+// served from, wherever WordPress itself is.
+define( 'WP_CONTENT_DIR', dirname( __DIR__, 6 ) );
+
 define( 'DB_NAME', getenv( 'WP_TESTS_DB_NAME' ) ?: 'sugarcommerce_media_links_tests' );
 define( 'DB_USER', getenv( 'WP_TESTS_DB_USER' ) ?: 'root' );
 define( 'DB_PASSWORD', getenv( 'WP_TESTS_DB_PASSWORD' ) ?: 'root' );

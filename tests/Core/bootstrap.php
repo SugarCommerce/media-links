@@ -21,6 +21,19 @@ if ( ! is_readable( $media_links_tests_dir . '/includes/functions.php' ) ) {
 
 require_once $media_links_tests_dir . '/includes/functions.php';
 
+// Uploads go to a folder of the suite's own: WordPress here may be somebody's
+// site, and a test that clears up after itself clears the uploads folder.
+tests_add_filter(
+	'upload_dir',
+	static function ( array $uploads ): array {
+		$uploads['basedir'] = sys_get_temp_dir() . '/sugarcommerce-media-links-uploads';
+		$uploads['path']    = $uploads['basedir'] . $uploads['subdir'];
+
+		return $uploads;
+	},
+	1
+);
+
 tests_add_filter( 'plugins_loaded', [ SugarCommerce\MediaLinks\MediaLinks::class, 'register' ] );
 
 require_once $media_links_tests_dir . '/includes/bootstrap.php';

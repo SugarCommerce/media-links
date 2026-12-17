@@ -133,6 +133,11 @@ final class ScreensTest extends TestCase {
 		$this->assertSame( 1, substr_count( $box, 'data-media-link>' ) );
 	}
 
+	public function test_the_suite_uploads_to_a_folder_of_its_own(): void {
+		$this->assertStringStartsWith( sys_get_temp_dir(), wp_upload_dir()['basedir'] );
+		$this->assertStringStartsWith( sys_get_temp_dir(), get_attached_file( self::factory()->attachment->create_upload_object( DIR_TESTDATA . '/images/canola.jpg' ) ) );
+	}
+
 	public function test_the_script_is_loaded_with_the_window(): void {
 		$this->become( 'author' );
 
