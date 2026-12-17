@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  What WordPress does with a link in its media library, run
+  against real WordPress and a real database. No site is asked anything.
+-->
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/12.0/phpunit.xsd"
+         bootstrap="tests/Core/bootstrap.php"
+         colors="true"
+         failOnWarning="true"
+         failOnNotice="true"
+         beStrictAboutOutputDuringTests="true">
+    <testsuites>
+        <testsuite name="MediaLinks">
+            <directory>tests</directory>
+        </testsuite>
+    </testsuites>
+    <source>
+        <include>
+            <directory>src</directory>
+        </include>
+    </source>
+    <php>
+        <!-- Without this the WordPress test bootstrap never finds the config
+             and dies asking for constants that are already in it. -->
+        <const name="WP_TESTS_CONFIG_FILE_PATH" value="tests/Core/wp-tests-config.php"/>
+    </php>
+</phpunit>

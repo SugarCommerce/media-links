@@ -1,0 +1,261 @@
+<?php
+/**
+ * Links where WordPress shows its media: the window, the edit screen, the
+ * editors and the REST API.
+ *
+ * @package SugarCommerce\MediaLinks
+ */
+
+declare( strict_types=1 );
+
+namespace SugarCommerce\MediaLinks\Tests\Core;
+
+use SugarCommerce\MediaLinks\Content\ClassicEditor;
+use SugarCommerce\MediaLinks\Links;
+use SugarCommerce\MediaLinks\MediaLinks;
+use SugarCommerce\MediaLinks\Rest\LinksController;
+use SugarCommerce\MediaLinks\Screens\MediaWindow;
+use WP_REST_Request;
+use WP_REST_Response;
+
+/**
+ * Class ScreensTest
+ */
+final class ScreensTest extends TestCase {
+
+	/**
+	 * Become somebody.
+	 *
+	 * @param string $role Who.
+	 *
+	 * @return int
+	 */
+	private function become( string $role ): int {
+		$user = self::factory()->user->create( [ 'role' => $role ] );
+
+		wp_set_current_user( $user );
+
+		return $user;
+	}
+
+	/**
+	 * Ask the route to add a link.
+	 *
+	 * @param array<string, string> $values What is sent.
+	 *
+	 * @return WP_REST_Response
+	 */
+	private function ask( array $values ): WP_REST_Response {
+		$request = new WP_REST_Request( 'POST', '/' . LinksController::REST_NAMESPACE . LinksController::ROUTE );
+
+		$request->set_body_params( $values );
+
+		return rest_do_request( $request );
+	}
+
+	/**
+	 * What a callback prints.
+	 *
+	 * @param callable $prints The callback.
+	 *
+	 * @return string
+	 */
+	private static function printed( callable $prints ): string {
+		ob_start();
+		$prints();
+
+		return (string) ob_get_clean();
+	}
+
+	public function test_the_route_adds_a_link_for_the_window(): void {
+		$this->become( 'author' );
+		$this->youtube_knows();
+
+		$made = $this->ask( [ 'url' => self::YOUTUBE ] );
+		$data = $made->get_data();
+
+		$this->assertSame( 201, $made->get_status() );
+		$this->assertFalse( $data['existing'] );
+		$this->assertSame( 'video', $data['attachment']['type'] );
+		$this->assertSame( 'Never Gonna Give You Up', $data['attachment']['title'] );
+		$this->assertSame( 'Never Gonna Give You Up', $data['attachment']['filename'] );
+		$this->assertSame( self::YOUTUBE, $data['attachment']['url'] );
+		$this->assertStringContainsString( '.jpg', $data['attachment']['image']['src'] );
+		$this->assertSame( [ 'site', 'platform', 'url', 'player' ], array_keys( $data['attachment']['mediaLink'] ) );
+		$this->assertSame( 'YouTube', $data['attachment']['mediaLink']['site'] );
+		$this->assertStringContainsString( 'youtube-nocookie.com/embed/dQw4w9WgXcQ', $data['attachment']['mediaLink']['player'] );
+		$this->assertStringContainsString( 'Never Gonna Give You Up', $data['attachment']['mediaLink']['player'] );
+
+		$again = $this->ask( [ 'url' => 'https://youtu.be/dQw4w9WgXcQ' ] );
+
+		$this->assertSame( 200, $again->get_status() );
+		$this->assertTrue( $again->get_data()['existing'] );
+		$this->assertSame( $data['attachment']['id'], $again->get_data()['attachment']['id'] );
+	}
+
+	public function test_the_route_says_why_it_refuses(): void {
+		$this->become( 'author' );
+
+		$refused = $this->ask(
+			[
+				'url'  => self::SPOTIFY,
+				'kind' => 'video',
+			]
+		);
+
+		$this->assertSame( 422, $refused->get_status() );
+		$this->assertSame( 'That link is to audio. For a video, use YouTube or Vimeo.', $refused->get_data()['message'] );
+		$this->assertSame( 400, $this->ask( [ 'url' => self::SPOTIFY, 'kind' => 'image' ] )->get_status() );
+	}
+
+	public function test_only_somebody_who_uploads_adds_one(): void {
+		$this->assertSame( 401, $this->ask( [ 'url' => self::YOUTUBE ] )->get_status() );
+
+		$this->become( 'contributor' );
+
+		$this->assertSame( 403, $this->ask( [ 'url' => self::YOUTUBE ] )->get_status() );
+		$this->assertSame( '', self::printed( [ MediaWindow::class, 'print_box' ] ) );
+		$this->assertSame( 0, Links::find( self::YOUTUBE ) );
+	}
+
+	public function test_the_box_is_under_the_uploader(): void {
+		$this->become( 'author' );
+
+		require_once ABSPATH . WPINC . '/media-template.php';
+
+		$box = self::printed( static fn() => wp_print_media_templates() );
+
+		$this->assertMatchesRegularExpression( '~id="tmpl-uploader-inline".*class="browser.*data-media-link-address.*data-media-link-add.*</script>~sU', $box );
+		$this->assertStringContainsString( 'Links work from YouTube, Vimeo, SoundCloud, Spotify or Bandcamp.', $box );
+		$this->assertSame( 1, substr_count( $box, 'data-media-link>' ) );
+	}
+
+	public function test_the_script_is_loaded_with_the_window(): void {
+		$this->become( 'author' );
+
+		wp_enqueue_media();
+
+		$this->assertTrue( wp_script_is( MediaWindow::HANDLE, 'enqueued' ) );
+		$this->assertTrue( wp_style_is( MediaWindow::HANDLE, 'enqueued' ) );
+		$this->assertContains( 'media-views', wp_scripts()->registered[ MediaWindow::HANDLE ]->deps );
+		$this->assertStringContainsString( 'Links work from YouTube or Vimeo.', (string) wp_scripts()->get_data( MediaWindow::HANDLE, 'data' ) );
+	}
+
+	public function test_a_file_is_left_as_it_is(): void {
+		$file = self::factory()->attachment->create_upload_object( DIR_TESTDATA . '/images/canola.jpg' );
+		$js   = wp_prepare_attachment_for_js( $file );
+
+		$this->assertArrayNotHasKey( 'mediaLink', $js );
+		$this->assertStringEndsWith( '.jpg', $js['filename'] );
+		$this->assertSame( '<a href="x">y</a>', ClassicEditor::insert( '<a href="x">y</a>', $file ) );
+	}
+
+	public function test_the_classic_editor_gets_the_address(): void {
+		$id = Links::add( self::YOUTUBE );
+
+		$this->assertSame( 10, has_filter( 'media_send_to_editor', [ ClassicEditor::class, 'insert' ] ) );
+		$this->assertSame( "\n\n" . self::YOUTUBE . "\n\n", ClassicEditor::insert( '<a href="x">y</a>', $id ) );
+	}
+
+	public function test_its_edit_screen_shows_the_player_and_picture_box(): void {
+		require_once ABSPATH . 'wp-admin/includes/admin.php';
+
+		$this->become( 'administrator' );
+		set_current_screen( 'attachment' );
+
+		$id   = Links::add( self::YOUTUBE );
+		$post = get_post( $id );
+
+		$screen = self::printed( static fn() => edit_form_image_editor( $post ) );
+
+		$this->assertStringContainsString( 'youtube-nocookie.com/embed/dQw4w9WgXcQ', $screen );
+		$this->assertStringNotContainsString( '<img', $screen );
+		$this->assertIsArray( wp_get_attachment_image_src( $id, 'thumbnail', true ), 'Its icon everywhere else.' );
+
+		do_action( 'add_meta_boxes_attachment', $post );
+
+		$this->assertArrayHasKey( 'postimagediv', $GLOBALS['wp_meta_boxes']['attachment']['side']['low'] );
+
+		unset( $GLOBALS['wp_meta_boxes'] );
+		set_current_screen( 'front' );
+	}
+
+	public function test_its_picture_is_changed_on_its_edit_screen(): void {
+		$this->become( 'administrator' );
+
+		$id      = Links::add( self::YOUTUBE );
+		$picture = self::factory()->attachment->create_upload_object( DIR_TESTDATA . '/images/canola.jpg' );
+
+		$_POST = [ '_thumbnail_id' => (string) $picture ];
+
+		do_action( 'edit_attachment', $id );
+		$this->assertSame( 0, get_post_thumbnail_id( $id ), 'Not without its nonce.' );
+
+		$_POST['_wpnonce'] = wp_create_nonce( 'update-post_' . $id );
+
+		do_action( 'edit_attachment', $id );
+		$this->assertSame( $picture, get_post_thumbnail_id( $id ) );
+
+		$_POST['_thumbnail_id'] = '-1';
+
+		do_action( 'edit_attachment', $id );
+		$this->assertSame( 0, get_post_thumbnail_id( $id ) );
+
+		$_POST = [];
+	}
+
+	public function test_the_library_finds_links_with_files(): void {
+		$video = Links::add( self::YOUTUBE );
+		$audio = Links::add( self::SPOTIFY );
+		$of    = static fn( string $type ): array => get_posts(
+			[
+				'post_type'      => 'attachment',
+				'post_status'    => 'inherit',
+				'post_mime_type' => $type,
+				'fields'         => 'ids',
+			]
+		);
+
+		$this->assertSame( [ $video ], $of( 'video' ) );
+		$this->assertSame( [ $audio ], $of( 'audio' ) );
+	}
+
+	public function test_bandcamp_plays_in_a_post(): void {
+		$this->assertStringContainsString( '<iframe', $GLOBALS['wp_embed']->autoembed( self::BANDCAMP ) );
+	}
+
+	public function test_the_newest_copy_is_the_one_that_runs(): void {
+		$this->assertSame( 1, did_action( 'sugarcommerce_media_links_loaded' ) );
+
+		// The copy the suite started is enough: asked again, none starts.
+		$started = [];
+		$copy    = static function ( string $version ) use ( &$started ): callable {
+			return static function () use ( $version, &$started ): void {
+				$started[] = $version;
+			};
+		};
+
+		add_filter(
+			'sugarcommerce_media_links_copies',
+			static fn( $copies ): array => (array) $copies + [
+				'0.9.0'  => $copy( '0.9.0' ),
+				'1.10.0' => $copy( '1.10.0' ),
+				'1.9.0'  => $copy( '1.9.0' ),
+			]
+		);
+
+		MediaLinks::choose();
+		$this->assertSame( [], $started );
+
+		$ran = $GLOBALS['wp_actions']['sugarcommerce_media_links_loaded'];
+
+		unset( $GLOBALS['wp_actions']['sugarcommerce_media_links_loaded'] );
+
+		MediaLinks::choose();
+		MediaLinks::choose();
+
+		$GLOBALS['wp_actions']['sugarcommerce_media_links_loaded'] = $ran;
+
+		$this->assertSame( [ '1.10.0' ], $started );
+	}
+}

@@ -1,0 +1,86 @@
+{
+  "name": "sugarcommerce/media-links",
+  "description": "Keep links to YouTube, Vimeo, SoundCloud, Spotify and Bandcamp in the WordPress media library, with a title, caption and picture, beside the files.",
+  "type": "library",
+  "license": "GPL-2.0-or-later",
+  "homepage": "https://github.com/SugarCommerce/media-links",
+  "authors": [
+    {
+      "name": "David Sherlock",
+      "homepage": "https://arraypress.com/"
+    }
+  ],
+  "keywords": [
+    "wordpress",
+    "media-library",
+    "oembed",
+    "youtube",
+    "vimeo",
+    "soundcloud",
+    "spotify",
+    "bandcamp"
+  ],
+  "repositories": [
+    {
+      "type": "path",
+      "url": "../embeds",
+      "options": {
+        "symlink": false
+      }
+    },
+    {
+      "type": "path",
+      "url": "../plugin",
+      "options": {
+        "symlink": false
+      }
+    }
+  ],
+  "require": {
+    "php": ">=8.3",
+    "sugarcommerce/embeds": "dev-main",
+    "sugarcommerce/plugin": "dev-main"
+  },
+  "require-dev": {
+    "phpcompatibility/phpcompatibility-wp": "^2.1",
+    "phpunit/phpunit": "^12.0",
+    "squizlabs/php_codesniffer": "^3.13.5",
+    "wp-coding-standards/wpcs": "^3.4",
+    "wp-phpunit/wp-phpunit": "^7.1",
+    "yoast/phpunit-polyfills": "^4.0"
+  },
+  "autoload": {
+    "psr-4": {
+      "SugarCommerce\\MediaLinks\\": "src/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "SugarCommerce\\MediaLinks\\Tests\\": "tests/"
+    },
+    "exclude-from-classmap": [
+      "/tests/Core/bootstrap.php",
+      "/tests/Core/wp-tests-config.php"
+    ]
+  },
+  "config": {
+    "optimize-autoloader": true,
+    "sort-packages": true,
+    "preferred-install": "dist",
+    "allow-plugins": {
+      "dealerdirect/phpcodesniffer-composer-installer": false
+    }
+  },
+  "minimum-stability": "dev",
+  "prefer-stable": true,
+  "scripts": {
+    "test": "phpunit",
+    "lint": "phpcs",
+    "format": "phpcbf --standard=phpcs-format.xml.dist",
+    "format:check": "phpcs --standard=phpcs-format.xml.dist"
+  },
+  "support": {
+    "issues": "https://github.com/SugarCommerce/media-links/issues",
+    "source": "https://github.com/SugarCommerce/media-links"
+  }
+}

@@ -1,0 +1,118 @@
+# Media Links
+
+Keep links to YouTube, Vimeo, SoundCloud, Spotify and Bandcamp in the
+WordPress media library, beside the files.
+
+## What it does
+
+A video that lives on YouTube has no place in WordPress's media library, so
+every plugin that wants one grows a "paste a URL" box of its own, with its own
+idea of a title and a picture. This makes a link an ordinary attachment: it is
+added in the media window under "Select Files", and after that it is listed,
+searched, filtered, captioned and chosen as a file is. Whatever opens a media
+window can use one, with nothing more to build.
+
+## Features
+
+* Paste a link, or a site's whole embed code, in any media window, the Media Library or Add Media
+* Name it and give it a picture as its site has them, kept on your own site
+* Play it in the window, in its details and on its edit screen
+* Choose it in a Video or Audio block, which becomes WordPress's own Embed block, or in the classic editor
+* Add, find and read links from code, one or many at a time
+* Say why a link was refused, and what to paste instead
+* Bundle it in several plugins: the newest copy on a site runs, and the rest stand back
+
+## Installation
+
+```bash
+composer require sugarcommerce/media-links
+```
+
+## Quick start
+
+Switch it on as your plugin loads:
+
+```php
+use SugarCommerce\MediaLinks\MediaLinks;
+
+MediaLinks::register();
+```
+
+Every media window that takes video or audio now has the box. Then play
+whatever was chosen, file or link:
+
+```php
+use SugarCommerce\MediaLinks\Links;
+
+$link = Links::get( $attachment_id ); // Null for a file.
+
+echo null === $link
+	? wp_video_shortcode( [ 'src' => wp_get_attachment_url( $attachment_id ) ] )
+	: $link->player(); // The iframe, escaped and sandboxed.
+```
+
+## From code
+
+```php
+$id = Links::add( 'https://youtu.be/dQw4w9WgXcQ' );         // Its attachment, or a WP_Error that says why
+$id = Links::add( $url, [ 'kind' => Links::VIDEO ] );       // Refuses audio
+$id = Links::add( $url, [ 'title' => 'Demo', 'now' => false ] ); // Its site asked later: for an import
+
+Links::find( $url );                  // Its attachment, however the link is written, or 0
+Links::find_many( $urls );            // The same for a list, in one query
+Links::is( $id );                     // A link, rather than a file
+Links::check( $url );                 // The player it would make, adding nothing
+```
+
+A link is an attachment whose type is `video/youtube`, `video/vimeo`,
+`audio/soundcloud`, `audio/spotify` or `audio/bandcamp`, so
+`wp_get_attachment_url()`, `get_the_title()`, `wp_get_attachment_caption()`,
+`get_post_thumbnail_id()` and `/wp/v2/media` all answer for it. In a media
+window's JavaScript, one has `attachment.mediaLink`:
+`{ site, platform, url, player }`.
+
+## Hooks
+
+| Hook | What it is for |
+| --- | --- |
+| `sugarcommerce_media_links_platforms` | The sites a link may be added from |
+| `sugarcommerce_media_links_attachment` | The attachment, as it is made |
+| `sugarcommerce_media_links_details` | The title and pictures its site gave |
+| `sugarcommerce_media_links_copy_picture` | Whether its picture is copied to the library |
+| `sugarcommerce_media_links_script_data` | The media window's words |
+| `sugarcommerce_media_links_added` | Action: a link is in the library |
+| `sugarcommerce_media_links_loaded` | Action: a copy of the package is running |
+
+## What it does not do
+
+* **No links to files.** An `.mp3` on somebody else's server goes when they
+  move it. Upload the file.
+* **No downloads.** The video stays where it is; only its picture is copied.
+* **No Cover or Media & Text backgrounds.** Those blocks play files. They
+  refuse a link and say so.
+
+## Layout
+
+* `src/MediaLinks.php`: switches the package on. `src/Links.php`: the links.
+* `src/Services/`: asking a site about a link, and copying its picture.
+* `src/Screens/`, `src/Content/`, `src/Rest/`: the media window and edit
+  screen, the editors, and the route the window asks.
+* `src/Models/`, `src/Support/`: what a link is, reading what was pasted, and
+  why it was refused.
+
+## Security
+
+* Adding one takes `upload_files`, as a file does
+* Nothing pasted reaches a page: [sugarcommerce/embeds](https://github.com/SugarCommerce/embeds)
+  checks the link against a closed list of sites and writes the address again
+* Only the sites' own oEmbed addresses, which WordPress keeps, are asked anything
+* A picture is fetched with WordPress's safe request, up to 10 MB, and kept only if it is one
+
+## Requirements
+
+* PHP 8.3 or later
+* WordPress 7.2 or later
+
+## License
+
+GPL-2.0-or-later

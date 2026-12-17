@@ -1,0 +1,82 @@
+/**
+ * The box a link is pasted in, and a link's player in the media window and on
+ * its edit screen. WordPress's own controls: only where they sit is here.
+ */
+
+.media-link-box {
+	box-sizing: border-box;
+	width: 100%;
+	max-width: 420px;
+	margin: 0 auto;
+	padding: 0 16px;
+	text-align: center;
+}
+
+.media-link-box[hidden],
+.media-link-box [hidden] {
+	display: none;
+}
+
+.media-link-box p {
+	margin: 12px 0 0;
+}
+
+.media-link-box .media-link-box__or {
+	margin: 8px 0 12px;
+}
+
+.media-link-box__row {
+	display: flex;
+	gap: 8px;
+}
+
+.media-link-box input.media-link-box__address {
+	flex: 1;
+	min-width: 0;
+	min-height: 40px;
+	margin: 0;
+}
+
+.media-link-box .button.media-link-box__add {
+	flex: none;
+	min-height: 40px;
+	margin: 0;
+}
+
+.media-link-box .media-link-box__sites {
+	color: #50575e;
+}
+
+.media-link-box .media-link-box__said.is-refused {
+	color: #b32d2e;
+}
+
+.media-link-box.is-adding {
+	cursor: progress;
+}
+
+/* Add Media's uploader is a page wide, and its words start at the side. */
+.media-upload-form .media-link-box {
+	margin-inline: 0;
+	padding: 0;
+	text-align: start;
+}
+
+.media-link-player {
+	width: 100%;
+	max-width: 900px;
+}
+
+.attachment-media-view .media-link-player {
+	margin: 0 auto;
+}
+
+.media-sidebar .media-link-player {
+	margin-bottom: 12px;
+}
+
+.media-link-player iframe {
+	display: block;
+	width: 100%;
+	border: 0;
+}
