@@ -12,6 +12,7 @@ declare( strict_types=1 );
 
 namespace SugarCommerce\MediaLinks\Screens;
 
+use SugarCommerce\Embeds\Models\Platform;
 use SugarCommerce\MediaLinks\Links;
 use SugarCommerce\MediaLinks\Rest\LinksController;
 use SugarCommerce\MediaLinks\Support\Refusals;
@@ -25,7 +26,7 @@ defined( 'ABSPATH' ) || exit;
  * window, and the Media Library and Add Media screens.
  *
  * A window for video names the video sites, one for audio the audio sites,
- * and one for pictures has no box.
+ * and one for pictures has no box. In its list a link has its site's logo.
  *
  * @since 1.0.0
  */
@@ -125,6 +126,7 @@ final class MediaWindow {
 				Links::VIDEO => Refusals::taken( Links::VIDEO ),
 				Links::AUDIO => Refusals::taken( Links::AUDIO ),
 			],
+			'logos' => self::logos(),
 			'words' => [
 				'site'     => __( 'Site:', 'sugarcommerce' ),
 				/* translators: Keep {title}: the video's or audio's. */
@@ -136,13 +138,33 @@ final class MediaWindow {
 		];
 
 		/**
-		 * Filter what the media window's script is told: its words, and the
-		 * line about which sites will do.
+		 * Filter what the media window's script is told: its words, the
+		 * line about which sites will do, and the logo on each site's links.
 		 *
-		 * @param array<string, mixed> $data `route`, `sites` (what will do, by kind) and `words`.
+		 * @param array<string, mixed> $data `route`, `sites` (what will do, by kind), `logos`
+		 *                                   (an image's address, by platform) and `words`.
 		 *
 		 * @since 1.0.0
 		 */
 		return (array) apply_filters( 'sugarcommerce_media_links_script_data', $data );
+	}
+
+	/**
+	 * The logo of every site with a player, whether or not links may still be
+	 * added from it: one may have been already.
+	 *
+	 * @return array<string, string> The file's address, by platform.
+	 * @since 1.0.0
+	 */
+	private static function logos(): array {
+		$logos = [];
+
+		foreach ( Platform::cases() as $platform ) {
+			if ( $platform->embeddable() ) {
+				$logos[ $platform->value ] = Assets::path_to_url( $platform->logo() );
+			}
+		}
+
+		return array_filter( $logos );
 	}
 }

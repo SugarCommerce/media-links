@@ -216,6 +216,36 @@ final class ScreensTest extends TestCase {
 		set_current_screen( 'front' );
 	}
 
+	/**
+	 * A link from a site that is switched off since still has its logo.
+	 */
+	public function test_the_window_has_the_logo_of_every_site(): void {
+		$this->become( 'author' );
+		add_filter( 'sugarcommerce_media_links_platforms', static fn( array $sites ): array => array_slice( $sites, 0, 1 ) );
+
+		$told = [];
+
+		add_filter(
+			'sugarcommerce_media_links_script_data',
+			static function ( array $data ) use ( &$told ): array {
+				$told = $data;
+
+				return $data;
+			}
+		);
+		MediaWindow::enqueue_for_window();
+
+		$sites = array_unique( array_map( static fn( string $type ): string => explode( '/', $type )[1], Links::types() ) );
+
+		$this->assertCount( 12, $sites );
+		$this->assertSame( [], array_diff( $sites, array_keys( $told['logos'] ) ) );
+
+		foreach ( $told['logos'] as $site => $logo ) {
+			$this->assertStringStartsWith( 'http', $logo );
+			$this->assertStringEndsWith( "/assets/logos/$site.svg", $logo );
+		}
+	}
+
 	public function test_the_page_has_its_script_and_no_other_does(): void {
 		AddLinks::enqueue( 'upload.php' );
 		$this->assertFalse( wp_script_is( AddLinks::HANDLE, 'enqueued' ) );

@@ -20,7 +20,7 @@ window can use one, with nothing more to build.
 * Paste a whole list in Media → Add Media Links, and see what became of each
 * Name it and give it a picture as its site has them, kept on your own site
 * Play it in the window, in its details and on its edit screen
-* Narrow the library to links, or find them under Audio and Video with the files
+* See whose it is by the site's logo on it, and narrow the library to links, or find them under Audio and Video
 * Choose it in a Video or Audio block, which becomes WordPress's own Embed block, or in the classic editor
 * Add, find and read links from code, one or many at a time
 * Say why a link was refused, and what to paste instead, with a Help tab on both screens

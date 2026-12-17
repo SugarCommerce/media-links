@@ -56,20 +56,23 @@
 	cursor: progress;
 }
 
-/* In a list: what tells a link from the copy of its picture. */
-.attachments .is-media-link .attachment-preview::after {
-	content: "\f522";
+/* In a list: its site's logo, in the corner opposite the tick. */
+.attachment-preview .media-link-logo {
+	box-sizing: border-box;
 	position: absolute;
 	inset-block-start: 6px;
 	inset-inline-start: 6px;
-	width: 24px;
-	height: 24px;
+	width: 28px;
+	height: 28px;
+	padding: 6px;
 	border-radius: 50%;
-	background: #1e1e1e;
-	color: #fff;
-	font: 18px/24px dashicons;
-	text-align: center;
-	pointer-events: none;
+	background: #fff;
+	box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.15);
+}
+
+/* Too small a tile for one: what is chosen, at the window's foot. */
+.selection-view .media-link-logo {
+	display: none;
 }
 
 /* On its edit screen: what only a file has. */

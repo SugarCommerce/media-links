@@ -4,8 +4,8 @@
  * Four things: the box under "Select Files" adds a link to the library and
  * puts it in the window as an upload is; a window for pictures has no box,
  * unless what opened it takes links as well and says so (TAKES_LINKS); a link
- * has a mark on it in the list, beside the copy of its picture; and a link's details show its player, where a file's would be, until the
- * window is closed.
+ * has its site's logo on it in the list; and a link's details show its player,
+ * where a file's would be, until the window is closed.
  *
  * What it is told is `sugarcommerceMediaLinks` (Screens\MediaWindow).
  *
@@ -198,6 +198,24 @@
 	};
 
 	/**
+	 * Put its site's logo on a link in a list, which is also what tells it
+	 * from the copy of its picture beside it.
+	 *
+	 * @param {Element} preview The tile's picture, as WordPress drew it.
+	 * @param {Object}  link    The attachment's `mediaLink`.
+	 */
+	const mark = ( preview, { platform, site } ) => {
+		const logo = new Image();
+
+		logo.src = settings.logos[ platform ];
+		logo.alt = '';
+		logo.title = site;
+		logo.className = 'media-link-logo';
+		logo.draggable = false;
+		preview.append( logo );
+	};
+
+	/**
 	 * A view's details, with a link's player in them where a file's would
 	 * be, and its site where a file's name is.
 	 *
@@ -282,17 +300,28 @@
 		return closed;
 	};
 
-	const { render } = media.view.Attachment.prototype;
+	const { render, getAriaLabel } = media.view.Attachment.prototype;
 
 	media.view.Attachment.prototype.render = function ( ...args ) {
 		const drawn = render.apply( this, args );
+		const link = this.model.get( 'mediaLink' );
+		const preview = this.el.querySelector( '.attachment-preview' );
 
-		this.el.classList.toggle(
-			'is-media-link',
-			!! this.model.get( 'mediaLink' )
-		);
+		if ( preview && settings.logos[ link?.platform ] ) {
+			mark( preview, link );
+		}
 
 		return drawn;
+	};
+
+	// What a tile is called to somebody who cannot see the logo.
+	media.view.Attachment.prototype.getAriaLabel = function ( ...args ) {
+		return [
+			getAriaLabel.apply( this, args ),
+			this.model.get( 'mediaLink' )?.site,
+		]
+			.filter( Boolean )
+			.join( ', ' );
 	};
 
 	const { ready } = media.view.UploaderInline.prototype;
