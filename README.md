@@ -15,6 +15,7 @@ window can use one, with nothing more to build.
 ## Features
 
 * Video from YouTube, Vimeo, TikTok, Loom and TED; audio from SoundCloud, Spotify, Bandcamp, Mixcloud, Apple Music, Apple Podcasts and Deezer
+* Paste a file's address, such as an `.mp3`, `.wav`, `.ogg` or `.mp4`, and the file is copied in as an upload
 * Paste a link, or a site's whole embed code, in any media window, the Media Library or Add Media
 * Paste a whole list in Media → Add Media Links, and see what became of each
 * Name it and give it a picture as its site has them, kept on your own site
@@ -67,6 +68,17 @@ Links::is( $id );                     // A link, rather than a file
 Links::check( $url );                 // The player it would make, adding nothing
 ```
 
+A file's address makes an ordinary upload instead, of any audio or video type
+the site takes:
+
+```php
+use SugarCommerce\MediaLinks\Files;
+
+Files::address( $pasted );                        // The address, or '' for anything but an audio or video file's
+$id = Files::add( 'https://example.com/a.mp3' );  // Its attachment, or a WP_Error that says why
+Files::find( $address );                          // The copy already here, or 0
+```
+
 A link is an attachment whose type is its kind and its site, such as
 `video/youtube` or `audio/apple-music` (`Links::types()` has them all), so
 `wp_get_attachment_url()`, `get_the_title()`, `wp_get_attachment_caption()`,
@@ -82,9 +94,12 @@ window's JavaScript, one has `attachment.mediaLink`:
 | `sugarcommerce_media_links_attachment` | The attachment, as it is made |
 | `sugarcommerce_media_links_details` | The title and pictures its site gave |
 | `sugarcommerce_media_links_copy_picture` | Whether its picture is copied to the library |
+| `sugarcommerce_media_links_copy_files` | Whether files are copied from their address |
+| `sugarcommerce_media_links_max_bytes` | The most one may be: the site's upload limit |
 | `sugarcommerce_media_links_script_data` | The media window's words |
 | `sugarcommerce_media_links_page_data` | The words of Media → Add Media Links |
 | `sugarcommerce_media_links_added` | Action: a link is in the library |
+| `sugarcommerce_media_links_copied` | Action: a file is copied into the library |
 | `sugarcommerce_media_links_loaded` | Action: a copy of the package is running |
 
 ## What it does not do
@@ -96,15 +111,18 @@ window's JavaScript, one has `attachment.mediaLink`:
 * **No titles from Bandcamp or Deezer.** Neither can be asked; theirs is
   typed, as a file's is.
 * **No links to files.** An `.mp3` on somebody else's server goes when they
-  move it. Upload the file.
-* **No downloads.** The video stays where it is; only its picture is copied.
+  move it, so it is copied here as it is added, or refused if it isn't there.
+* **No downloads from the sites.** A video on YouTube stays on YouTube; only
+  its picture is copied.
 * **No Cover or Media & Text backgrounds.** Those blocks play files. They
   refuse a link and say so.
 
 ## Layout
 
 * `src/MediaLinks.php`: switches the package on. `src/Links.php`: the links.
-* `src/Services/`: asking a site about a link, and copying its picture.
+  `src/Files.php`: files, from their address.
+* `src/Services/`: asking a site about a link, copying its picture, and finding
+  what is here already.
 * `src/Screens/`, `src/Content/`, `src/Rest/`: the media window, the page for
   a list and the edit screen, the editors, and the route they ask.
 * `src/Models/`, `src/Support/`: what a link is, reading what was pasted, and
@@ -116,6 +134,9 @@ window's JavaScript, one has `attachment.mediaLink`:
 * Nothing pasted reaches a page: [sugarcommerce/embeds](https://github.com/SugarCommerce/embeds)
   checks the link against a closed list of sites and writes the address again
 * Only the sites' own oEmbed addresses are asked anything: WordPress's, and three written here
+* A file is fetched by [sugarcommerce/network](https://github.com/SugarCommerce/network)'s
+  `Download`: public addresses only, each redirect checked, cut off at the upload
+  limit; and kept only if its bytes are audio or video
 * A picture is fetched with WordPress's safe request, up to 10 MB, and kept only if it is one
 
 ## Requirements

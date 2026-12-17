@@ -13,6 +13,7 @@ declare( strict_types=1 );
 namespace SugarCommerce\MediaLinks\Screens;
 
 use SugarCommerce\Embeds\Models\Platform;
+use SugarCommerce\MediaLinks\Files;
 use SugarCommerce\MediaLinks\Links;
 use SugarCommerce\MediaLinks\Support\Refusals;
 use WP_Screen;
@@ -71,7 +72,7 @@ final class Help {
 			__( 'Using a link', 'sugarcommerce' ),
 			[
 				__( 'A link is in your media library like any file. Choose it in a Video or Audio block, search for it, or give it a caption. To see only your links, choose Links in the library’s list of media types.', 'sugarcommerce' ),
-				__( 'The video or audio stays on its own site. If it is taken down there, it stops playing here.', 'sugarcommerce' ),
+				__( 'What you link to stays on its own site. If it is taken down there, it stops playing here. A file you copied is yours to keep, like any upload.', 'sugarcommerce' ),
 			]
 		);
 
@@ -127,7 +128,9 @@ final class Help {
 			$said[] = __( 'For Bandcamp, choose Share, then Embed, and paste the code it gives you. Bandcamp’s page links can’t be played.', 'sugarcommerce' );
 		}
 
-		$said[] = __( 'A link to a file, such as one ending in .mp3 or .mp4, can’t be added. Upload the file instead.', 'sugarcommerce' );
+		if ( Files::allowed() ) {
+			$said[] = __( 'You can also paste the address of a file, such as one ending in .mp3, .wav, .ogg or .mp4. The file is copied to your library, so it stays if the other site takes it down. Only copy files you have the right to use.', 'sugarcommerce' );
+		}
 
 		return $said;
 	}

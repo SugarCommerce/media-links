@@ -13,11 +13,12 @@
 
 	/**
 	 * What to send, of what was pasted: an embed code, with the credits a
-	 * site puts after it; an address, wherever it is in its line; and a line
-	 * with neither, whole, to be told why it won't do.
+	 * site puts after it; a line that is a file's address, spaces in its name
+	 * and all; an address, wherever it is in its line; and a line with none of
+	 * them, whole, to be told why it won't do.
 	 */
 	const LINKS =
-		/(<iframe\b[\s\S]*?<\/iframe>).*(?:\s*<p>.*)?|https?:\/\/[^\s"'<>]+|^(?!.*(?:https?:\/\/|<iframe\b)).*\S.*$/gim;
+		/(<iframe\b[\s\S]*?<\/iframe>).*(?:\s*<p>.*)?|^[ \t]*https?:\/\/[^\s"<>]+(?:[ \t]+[^\s"<>:]+)*\.\w{3,4}[ \t]*$|https?:\/\/[^\s"'<>]+|^(?!.*(?:https?:\/\/|<iframe\b)).*\S.*$/gim;
 
 	/**
 	 * The links in what was pasted, each once.
@@ -72,12 +73,12 @@
 	};
 
 	/**
-	 * Show a link as the library has it.
+	 * Show a link, or a file, as the library has it.
 	 *
 	 * @param {Element} row        Its row.
 	 * @param {Object}  attachment The attachment, as the media window has one.
 	 */
-	const show = ( row, { type, title, image, editLink } ) => {
+	const show = ( row, { type, title, image, icon, editLink } ) => {
 		const name = wp.htmlEntities.decodeEntities( title );
 		const holder = part( row, 'title' );
 
@@ -91,7 +92,8 @@
 			holder.textContent = name;
 		}
 
-		if ( image?.src ) {
+		// With no picture of its own, a file has one of its type.
+		if ( image?.src && image.src !== icon ) {
 			const picture = document.createElement( 'img' );
 
 			picture.src = image.src;
@@ -124,9 +126,11 @@
 			} );
 
 			became = existing ? 'existing' : 'added';
-			result.textContent = fill( words[ became ], {
-				site: attachment.mediaLink.site,
-			} );
+			result.textContent = attachment.mediaLink
+				? fill( words[ became ], { site: attachment.mediaLink.site } )
+				: fill( existing ? words.copyThere : words.copied, {
+						size: attachment.filesizeHumanReadable,
+				  } );
 			show( row, attachment );
 		} catch ( error ) {
 			result.textContent = error?.message || words.failed;

@@ -30,7 +30,21 @@
     },
     {
       "type": "path",
+      "url": "../network",
+      "options": {
+        "symlink": false
+      }
+    },
+    {
+      "type": "path",
       "url": "../plugin",
+      "options": {
+        "symlink": false
+      }
+    },
+    {
+      "type": "path",
+      "url": "../support",
       "options": {
         "symlink": false
       }
@@ -39,6 +53,7 @@
   "require": {
     "php": ">=8.3",
     "sugarcommerce/embeds": "dev-main",
+    "sugarcommerce/network": "dev-main",
     "sugarcommerce/plugin": "dev-main"
   },
   "require-dev": {

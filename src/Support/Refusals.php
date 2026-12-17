@@ -13,6 +13,7 @@ declare( strict_types=1 );
 namespace SugarCommerce\MediaLinks\Support;
 
 use SugarCommerce\Embeds\Models\Platform;
+use SugarCommerce\MediaLinks\Files;
 use SugarCommerce\MediaLinks\Links;
 
 defined( 'ABSPATH' ) || exit;
@@ -38,7 +39,7 @@ final class Refusals {
 	 */
 	public static function why( ?Platform $platform, bool $plays, string $kind ): string {
 		if ( null === $platform || ! $platform->embeddable() || ! in_array( $platform, Links::platforms(), true ) ) {
-			return self::sites( $kind );
+			return self::taken( $kind );
 		}
 
 		if ( $plays ) {
@@ -65,8 +66,7 @@ final class Refusals {
 	}
 
 	/**
-	 * The sites that will do, as a sentence: also what is said beside an
-	 * empty box.
+	 * The sites that will do, as a sentence.
 	 *
 	 * @param string $kind `video` or `audio`; empty for both.
 	 *
@@ -76,6 +76,25 @@ final class Refusals {
 	public static function sites( string $kind = '' ): string {
 		/* translators: %s: sites, such as "YouTube, Vimeo or Spotify". */
 		return sprintf( __( 'Links work from %s.', 'sugarcommerce' ), self::named( $kind ) );
+	}
+
+	/**
+	 * Everything that will do, the sites and files: also what is said beside
+	 * an empty box.
+	 *
+	 * @param string $kind `video` or `audio`; empty for both.
+	 *
+	 * @return string
+	 * @since 1.0.0
+	 */
+	public static function taken( string $kind = '' ): string {
+		$files = match ( $kind ) {
+			Links::VIDEO => __( 'Or paste the address of a file, such as an MP4, to copy it to your library.', 'sugarcommerce' ),
+			Links::AUDIO => __( 'Or paste the address of a file, such as an MP3, to copy it to your library.', 'sugarcommerce' ),
+			default      => __( 'Or paste the address of a file, such as an MP3 or MP4, to copy it to your library.', 'sugarcommerce' ),
+		};
+
+		return self::sites( $kind ) . ( Files::allowed() ? ' ' . $files : '' );
 	}
 
 	/**

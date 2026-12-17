@@ -10,8 +10,8 @@
  * @license     GPL-2.0-or-later
  * @since       1.0.0
  *
- * @var string   $sites    Which sites will do, as a sentence.
- * @var string[] $examples A link to each, for the empty box.
+ * @var string   $sites    What will do, in a sentence or two.
+ * @var string[] $examples Links that would do, for the empty box.
  */
 
 defined( 'ABSPATH' ) || exit;

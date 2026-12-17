@@ -106,12 +106,12 @@ final class LinksTest extends TestCase {
 	 */
 	public static function refused(): array {
 		return [
-			'nothing'              => [ '  ', '', self::ANY_SITE ],
-			'another site'         => [ 'https://example.com/video', '', self::ANY_SITE ],
-			'a look-alike'         => [ 'https://notyoutube.com/watch?v=dQw4w9WgXcQ', '', self::ANY_SITE ],
-			'a script'             => [ 'javascript:alert(1)', '', self::ANY_SITE ],
-			'a site with no player' => [ 'https://www.instagram.com/p/abc/', '', self::ANY_SITE ],
-			'another, for a video' => [ 'https://example.com/video', 'video', 'Links work from YouTube, Vimeo, TikTok, Loom or TED.' ],
+			'nothing'              => [ '  ', '', self::ANY_SITE . self::ANY_FILE ],
+			'another site'         => [ 'https://example.com/video', '', self::ANY_SITE . self::ANY_FILE ],
+			'a look-alike'         => [ 'https://notyoutube.com/watch?v=dQw4w9WgXcQ', '', self::ANY_SITE . self::ANY_FILE ],
+			'a script'             => [ 'javascript:alert(1)', '', self::ANY_SITE . self::ANY_FILE ],
+			'a site with no player' => [ 'https://www.instagram.com/p/abc/', '', self::ANY_SITE . self::ANY_FILE ],
+			'another, for a video' => [ 'https://example.com/video', 'video', 'Links work from YouTube, Vimeo, TikTok, Loom or TED. Or paste the address of a file, such as an MP4, to copy it to your library.' ],
 			'a channel'            => [ 'https://www.youtube.com/@someone', '', 'That YouTube link can’t be played. Open the video in your browser and copy the address from there.' ],
 			'what a phone shares'  => [ 'https://vm.tiktok.com/ZMabcdefg/', 'video', 'That TikTok link can’t be played. Open the video in your browser and copy the address from there.' ],
 			'a profile'            => [ 'https://soundcloud.com/some-artist', '', 'That SoundCloud link can’t be played. Open the track, show or playlist in your browser and copy the address from there.' ],
@@ -298,7 +298,7 @@ final class LinksTest extends TestCase {
 		$refused = Links::add( 'https://open.spotify.com/album/4uLU6hMCjMI75M1A2tKUQC' );
 
 		$this->assertWPError( $refused );
-		$this->assertSame( str_replace( 'Spotify, ', '', self::ANY_SITE ), $refused->get_error_message() );
+		$this->assertSame( str_replace( 'Spotify, ', '', self::ANY_SITE . self::ANY_FILE ), $refused->get_error_message() );
 		$this->assertSame( 'Spotify', Links::get( $there )->site(), 'One there already plays.' );
 	}
 

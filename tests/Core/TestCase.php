@@ -32,6 +32,11 @@ abstract class TestCase extends WP_UnitTestCase {
 	protected const ANY_SITE = 'Links work from YouTube, Vimeo, TikTok, Loom, TED, SoundCloud, Spotify, Bandcamp, Mixcloud, Apple Music, Apple Podcasts or Deezer.';
 
 	/**
+	 * And of files.
+	 */
+	protected const ANY_FILE = ' Or paste the address of a file, such as an MP3 or MP4, to copy it to your library.';
+
+	/**
 	 * Every address asked for, in order.
 	 *
 	 * @var string[]
@@ -47,6 +52,13 @@ abstract class TestCase extends WP_UnitTestCase {
 	protected array $answers = [];
 
 	/**
+	 * What an answer says it is.
+	 *
+	 * @var string
+	 */
+	protected string $type = '';
+
+	/**
 	 * Nothing leaves the machine.
 	 *
 	 * @return void
@@ -56,6 +68,7 @@ abstract class TestCase extends WP_UnitTestCase {
 
 		$this->asked   = [];
 		$this->answers = [];
+		$this->type    = '';
 
 		add_filter( 'pre_http_request', [ $this, 'answer' ], 10, 3 );
 	}
@@ -99,7 +112,7 @@ abstract class TestCase extends WP_UnitTestCase {
 			}
 
 			return [
-				'headers'  => [],
+				'headers'  => array_filter( [ 'content-type' => $this->type ] ),
 				'body'     => $body,
 				'response' => [
 					'code'    => 200,
@@ -120,6 +133,17 @@ abstract class TestCase extends WP_UnitTestCase {
 			'cookies'  => [],
 			'filename' => null,
 		];
+	}
+
+	/**
+	 * A second of silence, as a WAV file has it.
+	 *
+	 * @return string
+	 */
+	protected static function sound(): string {
+		$samples = str_repeat( "\x80", 8000 );
+
+		return 'RIFF' . pack( 'V', 36 + strlen( $samples ) ) . 'WAVEfmt ' . pack( 'VvvVVvv', 16, 1, 1, 8000, 8000, 1, 8 ) . 'data' . pack( 'V', strlen( $samples ) ) . $samples;
 	}
 
 	/**

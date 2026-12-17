@@ -13,6 +13,7 @@ declare( strict_types=1 );
 namespace SugarCommerce\MediaLinks\Screens;
 
 use SugarCommerce\Embeds\Models\Platform;
+use SugarCommerce\MediaLinks\Files;
 use SugarCommerce\MediaLinks\Links;
 use SugarCommerce\MediaLinks\Rest\LinksController;
 use SugarCommerce\MediaLinks\Support\Refusals;
@@ -63,6 +64,13 @@ final class AddLinks {
 	];
 
 	/**
+	 * The address of a file, for the same.
+	 *
+	 * @since 1.0.0
+	 */
+	private const string FILE = 'https://example.com/audio/my-track.mp3';
+
+	/**
 	 * Hook in.
 	 *
 	 * @return void
@@ -102,20 +110,22 @@ final class AddLinks {
 	 * @since 1.0.0
 	 */
 	public static function print_page(): void {
-		$sites    = Refusals::sites();
+		$sites    = Refusals::taken();
 		$examples = self::examples();
 
 		require dirname( __DIR__, 2 ) . '/templates/add-links.php';
 	}
 
 	/**
-	 * A link to each of the sites that will do.
+	 * A link to some of the sites that will do, and the address of a file.
 	 *
 	 * @return string[]
 	 * @since 1.0.0
 	 */
 	private static function examples(): array {
-		return array_filter( array_map( static fn( Platform $platform ): string => self::EXAMPLES[ $platform->value ] ?? '', Links::platforms() ) );
+		$examples = array_map( static fn( Platform $platform ): string => self::EXAMPLES[ $platform->value ] ?? '', Links::platforms() );
+
+		return array_filter( [ ...$examples, Files::allowed() ? self::FILE : '' ] );
 	}
 
 	/**
@@ -152,6 +162,9 @@ final class AddLinks {
 				'added'       => __( 'Added · {site}', 'sugarcommerce' ),
 				/* translators: Keep {site}: where the link is to, such as YouTube. */
 				'existing'    => __( 'Already in your library · {site}', 'sugarcommerce' ),
+				/* translators: Keep {size}: a file's size, such as 4 MB. */
+				'copied'      => __( 'Copied to your library · {size}', 'sugarcommerce' ),
+				'copyThere'   => __( 'Already in your library', 'sugarcommerce' ),
 				'failed'      => __( 'That link could not be added. Try again.', 'sugarcommerce' ),
 				/* translators: Keep {number} and {total}: which link of how many. */
 				'progress'    => __( 'Adding {number} of {total}…', 'sugarcommerce' ),

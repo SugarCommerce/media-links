@@ -88,7 +88,7 @@ final class MediaWindow {
 			return;
 		}
 
-		$sites = Refusals::sites();
+		$sites = Refusals::taken();
 
 		require dirname( __DIR__, 2 ) . '/templates/link-box.php';
 	}
@@ -121,9 +121,9 @@ final class MediaWindow {
 		$data = [
 			'route' => '/' . LinksController::REST_NAMESPACE . LinksController::ROUTE,
 			'sites' => [
-				''           => Refusals::sites(),
-				Links::VIDEO => Refusals::sites( Links::VIDEO ),
-				Links::AUDIO => Refusals::sites( Links::AUDIO ),
+				''           => Refusals::taken(),
+				Links::VIDEO => Refusals::taken( Links::VIDEO ),
+				Links::AUDIO => Refusals::taken( Links::AUDIO ),
 			],
 			'words' => [
 				'site'     => __( 'Site:', 'sugarcommerce' ),
@@ -139,7 +139,7 @@ final class MediaWindow {
 		 * Filter what the media window's script is told: its words, and the
 		 * line about which sites will do.
 		 *
-		 * @param array<string, mixed> $data `route`, `sites` and `words`.
+		 * @param array<string, mixed> $data `route`, `sites` (what will do, by kind) and `words`.
 		 *
 		 * @since 1.0.0
 		 */

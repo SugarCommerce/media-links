@@ -16,6 +16,7 @@ use SugarCommerce\Embeds\Embeds;
 use SugarCommerce\Embeds\Models\Embed;
 use SugarCommerce\Embeds\Models\Platform;
 use SugarCommerce\MediaLinks\Models\Link;
+use SugarCommerce\MediaLinks\Services\Kept;
 use SugarCommerce\MediaLinks\Services\Lookup;
 use SugarCommerce\MediaLinks\Services\Picture;
 use SugarCommerce\MediaLinks\Support\Address;
@@ -318,8 +319,6 @@ final class Links {
 	 * @since 1.0.0
 	 */
 	public static function find_many( array $addresses ): array {
-		global $wpdb;
-
 		$wanted = [];
 
 		foreach ( $addresses as $address ) {
@@ -330,27 +329,7 @@ final class Links {
 			}
 		}
 
-		if ( [] === $wanted ) {
-			return [];
-		}
-
-		$places = implode( ', ', array_fill( 0, count( $wanted ), '%s' ) );
-
-		// By the meta's name, which is indexed, so only links are read.
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders -- $places is one %s an address.
-		$rows = $wpdb->get_results(
-			$wpdb->prepare(
-				"SELECT meta_value AS address, post_id AS id FROM {$wpdb->postmeta} WHERE meta_key = %s AND meta_value IN ( {$places} ) ORDER BY post_id DESC",
-				self::META,
-				...array_values( $wanted )
-			)
-		);
-		// phpcs:enable WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders
-
-		// Keyed by the address as it is written: a database that ignores case
-		// also finds the video whose id differs only in that. The first made
-		// comes last, and is the one kept.
-		$there = array_map( 'intval', array_column( (array) $rows, 'id', 'address' ) );
+		$there = Kept::by( self::META, $wanted );
 
 		return array_filter( array_map( static fn( string $address ): int => $there[ $address ] ?? 0, $wanted ) );
 	}

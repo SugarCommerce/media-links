@@ -12,6 +12,7 @@ declare( strict_types=1 );
 
 namespace SugarCommerce\MediaLinks\Rest;
 
+use SugarCommerce\MediaLinks\Files;
 use SugarCommerce\MediaLinks\Links;
 use WP_Error;
 use WP_REST_Request;
@@ -65,7 +66,7 @@ final class LinksController {
 				'permission_callback' => [ self::class, 'allowed' ],
 				'args'                => [
 					'url'  => [
-						'description' => __( 'A link to a video or audio, or the site’s embed code.', 'sugarcommerce' ),
+						'description' => __( 'A link to a video or audio, the site’s embed code, or the address of a file to copy.', 'sugarcommerce' ),
 						'type'        => 'string',
 						'required'    => true,
 						'maxLength'   => 8192,
@@ -103,8 +104,9 @@ final class LinksController {
 	 */
 	public static function create( WP_REST_Request $request ): WP_REST_Response|WP_Error {
 		$pasted = (string) $request->get_param( 'url' );
-		$there  = Links::find( $pasted );
-		$id     = Links::add( $pasted, [ 'kind' => (string) $request->get_param( 'kind' ) ] );
+		$of     = '' === Files::address( $pasted ) ? Links::class : Files::class;
+		$there  = $of::find( $pasted );
+		$id     = $of::add( $pasted, [ 'kind' => (string) $request->get_param( 'kind' ) ] );
 
 		if ( is_wp_error( $id ) ) {
 			return $id;

@@ -12,6 +12,7 @@ namespace SugarCommerce\MediaLinks\Tests\Core;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use SugarCommerce\MediaLinks\Content\ClassicEditor;
+use SugarCommerce\MediaLinks\Files;
 use SugarCommerce\MediaLinks\Links;
 use SugarCommerce\MediaLinks\MediaLinks;
 use SugarCommerce\MediaLinks\Rest\LinksController;
@@ -150,12 +151,12 @@ final class ScreensTest extends TestCase {
 		$page = self::printed( [ AddLinks::class, 'print_page' ] );
 
 		$this->assertStringContainsString( '<h1>Add Media Links</h1>', $page );
-		$this->assertStringContainsString( self::ANY_SITE, $page );
+		$this->assertStringContainsString( self::ANY_SITE . self::ANY_FILE, $page );
 	}
 
 	/**
-	 * A line each, and every one a link that is taken. Of a site that is
-	 * switched off, none.
+	 * A line each, and every one taken: the last is a file's address. Of a
+	 * site that is switched off, none, nor a file's where none is copied.
 	 */
 	public function test_the_empty_box_shows_links_that_would_do(): void {
 		$shown = static function (): array {
@@ -168,13 +169,15 @@ final class ScreensTest extends TestCase {
 
 		$examples = $shown();
 
-		$this->assertCount( 6, $examples );
+		$this->assertCount( 7, $examples );
+		$this->assertNotSame( '', Files::address( (string) array_pop( $examples ) ) );
 
 		foreach ( $examples as $example ) {
 			$this->assertNotWPError( Links::check( $example ) );
 		}
 
 		add_filter( 'sugarcommerce_media_links_platforms', static fn( array $sites ): array => array_slice( $sites, 0, 1 ) );
+		add_filter( 'sugarcommerce_media_links_copy_files', '__return_false' );
 
 		$this->assertSame( [ $examples[0] ], $shown() );
 	}
@@ -201,6 +204,7 @@ final class ScreensTest extends TestCase {
 
 		$this->assertSame( [ 'overview', 'media-links' ], array_keys( $tabs ) );
 		$this->assertStringContainsString( self::ANY_SITE, $tabs['media-links']['content'] );
+		$this->assertStringContainsString( 'such as one ending in .mp3, .wav, .ogg or .mp4', $tabs['media-links']['content'] );
 		$this->assertStringContainsString( 'For Bandcamp, choose Share', $tabs['media-links']['content'] );
 		$this->assertStringContainsString( 'upload.php?page=add-media-links', $tabs['media-links']['content'] );
 
@@ -240,7 +244,7 @@ final class ScreensTest extends TestCase {
 		$box = self::printed( static fn() => wp_print_media_templates() );
 
 		$this->assertMatchesRegularExpression( '~id="tmpl-uploader-inline".*class="browser.*data-media-link-address.*data-media-link-add.*</script>~sU', $box );
-		$this->assertStringContainsString( self::ANY_SITE, $box );
+		$this->assertStringContainsString( self::ANY_SITE . self::ANY_FILE, $box );
 		$this->assertSame( 1, substr_count( $box, 'data-media-link>' ) );
 	}
 
