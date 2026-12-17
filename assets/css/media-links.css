@@ -6,7 +6,7 @@
 .media-link-box {
 	box-sizing: border-box;
 	width: 100%;
-	max-width: 420px;
+	max-width: 480px;
 	margin: 0 auto;
 	padding: 0 16px;
 	text-align: center;
@@ -55,9 +55,17 @@
 	cursor: progress;
 }
 
+/* On its edit screen: what only a file has. */
+.misc-pub-download:has(~ .media-link-site),
+.misc-pub-filename:has(~ .media-link-site),
+.misc-pub-filetype:has(~ .media-link-site) {
+	display: none;
+}
+
 /* Add Media's uploader is a page wide, and its words start at the side. */
 .media-upload-form .media-link-box {
 	margin-inline: 0;
+	margin-bottom: 16px;
 	padding: 0;
 	text-align: start;
 }

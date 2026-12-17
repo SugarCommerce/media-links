@@ -81,6 +81,8 @@
 		said.textContent = message;
 		said.hidden = '' === message;
 		said.classList.toggle( 'is-refused', refused );
+		// A refusal names the sites that will do.
+		part( box, 'sites' ).hidden = refused;
 	};
 
 	/**
@@ -101,13 +103,18 @@
 	 * Put a link in Add Media's list of what was uploaded, which WordPress
 	 * draws for any attachment it is asked about.
 	 *
-	 * @param {number} id The attachment.
+	 * @param {Object} attachment The attachment, as the window has one.
 	 */
-	const list = ( id ) => {
+	const list = ( { id, image } ) => {
 		const item = $( '<div class="media-item child-of-0"></div>' );
 
 		$( '#media-items' ).append( item );
-		item.load( 'async-upload.php', { attachment_id: id, fetch: 3 } );
+		item.load( 'async-upload.php', { attachment_id: id, fetch: 3 }, () => {
+			// It draws a picture only for a file that is one.
+			if ( image?.src ) {
+				item.find( '.pinkynail' ).attr( 'src', image.src );
+			}
+		} );
 	};
 
 	/**
@@ -151,7 +158,7 @@
 				wp.a11y.speak( message );
 				show( attachment );
 			} else {
-				list( attachment.id );
+				list( attachment );
 			}
 		} catch ( error ) {
 			say( box, error?.message || settings.words.failed, true );
@@ -196,8 +203,15 @@
 			}
 		}
 
-		// `video/youtube` is nothing anybody need read.
+		// What only a file has: `video/youtube` is nothing anybody need
+		// read, it has no size, and there is nothing to download.
 		content.querySelector( '.file-type' )?.remove();
+		content.querySelector( '.file-size' )?.remove();
+
+		const download = content.querySelector( '.actions a[download]' );
+
+		download?.previousElementSibling?.remove();
+		download?.remove();
 
 		return holder.innerHTML;
 	};

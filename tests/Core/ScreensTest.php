@@ -14,6 +14,7 @@ use SugarCommerce\MediaLinks\Content\ClassicEditor;
 use SugarCommerce\MediaLinks\Links;
 use SugarCommerce\MediaLinks\MediaLinks;
 use SugarCommerce\MediaLinks\Rest\LinksController;
+use SugarCommerce\MediaLinks\Screens\EditScreen;
 use SugarCommerce\MediaLinks\Screens\MediaWindow;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -85,6 +86,8 @@ final class ScreensTest extends TestCase {
 		$this->assertSame( 'YouTube', $data['attachment']['mediaLink']['site'] );
 		$this->assertStringContainsString( 'youtube-nocookie.com/embed/dQw4w9WgXcQ', $data['attachment']['mediaLink']['player'] );
 		$this->assertStringContainsString( 'Never Gonna Give You Up', $data['attachment']['mediaLink']['player'] );
+
+		$this->assertSame( 'never-gonna-give-you-up', get_post( $data['attachment']['id'] )->post_name );
 
 		$again = $this->ask( [ 'url' => 'https://youtu.be/dQw4w9WgXcQ' ] );
 
@@ -172,6 +175,9 @@ final class ScreensTest extends TestCase {
 		$this->assertStringNotContainsString( '<img', $screen );
 		$this->assertIsArray( wp_get_attachment_image_src( $id, 'thumbnail', true ), 'Its icon everywhere else.' );
 
+		$this->assertStringContainsString( 'Site: <strong>YouTube</strong>', self::printed( static fn() => EditScreen::print_site( $post ) ) );
+		$this->assertSame( 11, has_action( 'attachment_submitbox_misc_actions', [ EditScreen::class, 'print_site' ] ) );
+
 		do_action( 'add_meta_boxes_attachment', $post );
 
 		$this->assertArrayHasKey( 'postimagediv', $GLOBALS['wp_meta_boxes']['attachment']['side']['low'] );
@@ -222,6 +228,19 @@ final class ScreensTest extends TestCase {
 
 	public function test_bandcamp_plays_in_a_post(): void {
 		$this->assertStringContainsString( '<iframe', $GLOBALS['wp_embed']->autoembed( self::BANDCAMP ) );
+	}
+
+	public function test_a_link_plays_on_its_own_page(): void {
+		$shown = static function ( int $id ): string {
+			$GLOBALS['post'] = get_post( $id );
+
+			return prepend_attachment( '' );
+		};
+
+		$this->assertStringContainsString( '<iframe', $shown( Links::add( self::BANDCAMP ) ) );
+		$this->assertStringContainsString( '<img', $shown( self::factory()->attachment->create_upload_object( DIR_TESTDATA . '/images/canola.jpg' ) ) );
+
+		unset( $GLOBALS['post'] );
 	}
 
 	public function test_the_newest_copy_is_the_one_that_runs(): void {

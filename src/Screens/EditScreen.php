@@ -45,6 +45,7 @@ final class EditScreen {
 	public static function hooks(): void {
 		add_filter( 'wp_get_attachment_image_src', [ self::class, 'without_icon' ], 10, 3 );
 		add_action( 'wp_edit_form_attachment_display', [ self::class, 'print_player' ] );
+		add_action( 'attachment_submitbox_misc_actions', [ self::class, 'print_site' ], 11 );
 		add_action( 'add_meta_boxes_attachment', [ self::class, 'add_picture_box' ] );
 		add_action( 'edit_attachment', [ self::class, 'save_picture' ] );
 	}
@@ -78,6 +79,28 @@ final class EditScreen {
 		if ( null !== $link ) {
 			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The embeds package's own iframe, escaped as it is made.
 			printf( '<div class="media-link-player">%s</div>', $link->player() );
+		}
+	}
+
+	/**
+	 * Name its site in the Save box, after what WordPress says of a file.
+	 * The styles hide the lines before it that only a file has: its name,
+	 * its type and its download.
+	 *
+	 * @param WP_Post $attachment The attachment.
+	 *
+	 * @return void
+	 * @since 1.0.0
+	 */
+	public static function print_site( WP_Post $attachment ): void {
+		$link = Links::get( (int) $attachment->ID );
+
+		if ( null !== $link ) {
+			printf(
+				'<div class="misc-pub-section media-link-site">%s <strong>%s</strong></div>',
+				esc_html__( 'Site:', 'sugarcommerce' ),
+				esc_html( $link->site() )
+			);
 		}
 	}
 

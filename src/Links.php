@@ -257,6 +257,8 @@ final class Links {
 					[
 						'ID'         => $id,
 						'post_title' => $details->title,
+						// Made again, from the title.
+						'post_name'  => '',
 					]
 				)
 			);
