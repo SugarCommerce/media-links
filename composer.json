@@ -23,28 +23,7 @@
   "repositories": [
     {
       "type": "path",
-      "url": "../embeds",
-      "options": {
-        "symlink": false
-      }
-    },
-    {
-      "type": "path",
-      "url": "../network",
-      "options": {
-        "symlink": false
-      }
-    },
-    {
-      "type": "path",
-      "url": "../plugin",
-      "options": {
-        "symlink": false
-      }
-    },
-    {
-      "type": "path",
-      "url": "../support",
+      "url": "../*",
       "options": {
         "symlink": false
       }
